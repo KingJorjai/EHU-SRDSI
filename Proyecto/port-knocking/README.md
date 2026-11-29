@@ -76,7 +76,7 @@ Genera `lab/resultados/pruebas.txt` con los casos: sin knock, secuencia correcta
 - Las claves de `access.conf` son **de laboratorio**; no deben reutilizarse.
 - El paquete Debian de `fwknop-server` 2.6.11 no incluye soporte de `libpcap`; `fwknopd` funciona en modo servidor UDP.
 - Se protege HTTP en `8080` en lugar de SSH para no perder la sesión de administración; el procedimiento es idéntico para `tcp/22`.
-- El enunciado indica la fecha de presentación **16-17/12/25**; conviene confirmar con el profesorado si se refiere a **2026**.
+- Fecha de presentación: **16-17/12/2026**, de 9:30 a 11:00.
 
 ## Compilar
 

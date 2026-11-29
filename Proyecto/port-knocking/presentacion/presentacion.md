@@ -2,7 +2,7 @@
 title: "Port Knocking y SPA (fwknop)"
 subtitle: "Proyecto SRDSI — protección por oscuridad"
 author: "Jorge Arévalo · Jon González"
-date: "Noviembre 2026"
+date: "Diciembre 2026"
 lang: es
 ---
 
