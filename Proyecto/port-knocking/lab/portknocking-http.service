@@ -1,0 +1,13 @@
+[Unit]
+Description=HTTP de prueba para el laboratorio Port Knocking
+After=network.target
+
+[Service]
+Type=simple
+User=user1
+WorkingDirectory=/home/user1
+ExecStart=/usr/bin/python3 -m http.server 8080 --bind 0.0.0.0
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

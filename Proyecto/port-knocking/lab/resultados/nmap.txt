@@ -1,0 +1,19 @@
+### 1. Antes de knock/SPA
+Host is up (0.00078s latency).
+8080/tcp filtered http-proxy
+
+### 2. Secuencia knockd 7000,8000,9000
+Host is up (0.00062s latency).
+8080/tcp open  http-proxy
+
+### 3. Tras timeout de knockd (12 s)
+Host is up (0.00084s latency).
+8080/tcp filtered http-proxy
+
+### 4. SPA fwknop
+Host is up (0.00068s latency).
+8080/tcp open  http-proxy
+
+### 5. Tras timeout de fwknop (12 s)
+Host is up (0.00034s latency).
+8080/tcp filtered http-proxy

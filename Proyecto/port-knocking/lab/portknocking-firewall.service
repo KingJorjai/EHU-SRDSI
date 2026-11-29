@@ -1,0 +1,11 @@
+[Unit]
+Description=Reglas base del laboratorio Port Knocking
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/portknocking-firewall.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

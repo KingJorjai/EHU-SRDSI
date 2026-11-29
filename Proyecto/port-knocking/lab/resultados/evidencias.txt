@@ -1,0 +1,26 @@
+### Reglas base
+-P INPUT ACCEPT
+-A INPUT -j FWKNOP_INPUT
+-A INPUT -p tcp -m tcp --dport 8080 -j PROTECTED
+---
+-N PROTECTED
+-A PROTECTED -j DROP
+---
+-N FWKNOP_INPUT
+
+### SPA correcta: regla temporal
+-N FWKNOP_INPUT
+-A FWKNOP_INPUT -s 192.168.56.111/32 -p tcp -m tcp --dport 8080 -m comment --comment _exp_1795929700 -j ACCEPT
+--- fw-list ---
+Chain FWKNOP_INPUT (1 references)
+1    ACCEPT     tcp  --  192.168.56.111       0.0.0.0/0            tcp dpt:8080 /* _exp_1795929700 */
+
+### Timeout: regla eliminada
+-N FWKNOP_INPUT
+
+### HMAC incorrecta
+nov 29 06:21:44 bocata-jamon fwknopd[3089]: [192.168.56.111] (stanza #1) Error creating fko context: Args contain invalid data: FKO_ERROR_INVALID_DATA_HMAC_COMPAREFAIL
+nov 29 06:21:44 bocata-jamon fwknopd[3089]: (stanza #1) Non-corresponding HMAC for this stanza
+
+### Replay
+nov 29 06:21:45 bocata-jamon fwknopd[3089]: Replay detected from source IP: 192.168.56.111, Destination proto/port: 17/62201, Original source IP: 192.168.56.111, Original dst proto/port: 17/62201, Entry created: 11/29/26 06:21:45

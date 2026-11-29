@@ -31,6 +31,10 @@ lang: es
 
 **Ventaja:** no hay secuencia que descubrir y el paquete no se puede reutilizar.
 
+## Formato del paquete SPA
+
+![Formato del paquete SPA](img/spa.png)
+
 ## Laboratorio
 
 | VM | IP | Rol |
@@ -41,6 +45,10 @@ lang: es
 - Debian 13, `knockd 0.8`, `fwknop 2.6.11`, `iptables 1.8.11`.
 - Servicio protegido: HTTP en **8080** (para no perder SSH).
 - Política: cadena `PROTECTED` con `DROP` por defecto.
+
+## Arquitectura
+
+![Arquitectura del laboratorio](img/arquitectura.png)
 
 ## knockd: configuración
 
@@ -89,6 +97,18 @@ Solo se ve un paquete UDP cifrado; no hay secuencia ni IP en claro.
 | SPA correcta | HTTP 200 |
 | SPA con HMAC incorrecta | HTTP falla |
 | Replay del mismo paquete | `Replay detected` |
+
+## nmap antes/después
+
+| Estado | `8080/tcp` |
+| --- | --- |
+| Sin autorizar | `filtered` |
+| Tras knockd | `open` |
+| Tras timeout | `filtered` |
+| Tras SPA | `open` |
+| Tras timeout | `filtered` |
+
+El servicio es invisible hasta que se autoriza.
 
 ## Ataques y límites
 

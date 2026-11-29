@@ -1,0 +1,21 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usetikzlibrary{positioning,arrows.meta}
+\begin{document}
+\begin{tikzpicture}[
+  node distance=0.7cm,
+  box/.style={draw, rounded corners, align=center, font=\small,
+              minimum height=1.2cm, inner sep=6pt},
+  data/.style={box, fill=blue!8, text width=5.2cm},
+  enc/.style={box, fill=green!15, text width=2.2cm}
+]
+\node[data] (d) {datos: aleatorio, usuario,\\timestamp, IP y puerto\\+ SHA-256 + HMAC};
+\node[enc, right=of d] (e) {Rijndael\\CBC};
+\node[enc, right=of e] (b) {base64};
+\node[enc, right=of b] (u) {UDP\\62201};
+\draw[-{Latex}, thick] (d) -- (e);
+\draw[-{Latex}, thick] (e) -- (b);
+\draw[-{Latex}, thick] (b) -- (u);
+\end{tikzpicture}
+\end{document}

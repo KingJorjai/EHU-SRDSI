@@ -15,6 +15,7 @@ port-knocking/
 │   ├── informe.md          # memoria
 │   ├── informe.pdf         # memoria compilada
 │   ├── img/                # capturas incluidas en la memoria
+│   ├── diagramas/          # TikZ: arquitectura y paquete SPA
 │   ├── iflatex/            # plantilla UPV/EHU
 │   └── Makefile
 ├── presentacion/
@@ -27,8 +28,13 @@ port-knocking/
     ├── knockd.conf         # secuencia 7000,8000,9000
     ├── access.conf         # claves SPA (laboratorio)
     ├── run-tests.sh        # pruebas completas desde el host
+    ├── evidencias.sh       # reglas, fw-list y journal
+    ├── persistencia.sh     # unidades systemd para sobrevivir al reinicio
+    ├── firewall-base.sh    # reglas base (PROTECTED + INPUT)
+    ├── portknocking-firewall.service
+    ├── portknocking-http.service
     ├── capturas/           # .pcapng y capturas de Wireshark
-    └── resultados/         # salida real de las pruebas
+    └── resultados/         # pruebas, nmap, evidencias y persistencia
 ```
 
 ## Reproducción
@@ -59,17 +65,27 @@ sudo apt-get install knockd fwknop-client
 Desde el host, con las dos VM encendidas:
 
 ```bash
-bash lab/run-tests.sh
+bash lab/run-tests.sh      # casos funcionales
+bash lab/evidencias.sh     # reglas, fw-list y journal
 ```
 
-Genera `lab/resultados/pruebas.txt` con los casos: sin knock, secuencia correcta, timeout, SPA correcta, HMAC incorrecta y replay.
+Genera `lab/resultados/pruebas.txt` (sin knock, secuencia, timeout, SPA, HMAC incorrecta y replay) y `lab/resultados/evidencias.txt`.
+
+Para que el laboratorio sobreviva a un reinicio, en la VM1:
+
+```bash
+sudo bash lab/persistencia.sh
+```
 
 ## Evidencias
 
 - `lab/capturas/knockd.pcapng`: secuencia `7000,8000,9000` y acceso HTTP.
 - `lab/capturas/fwknop.pcapng`: un datagrama UDP 62201 y acceso HTTP.
 - `lab/capturas/01-wireshark-knockd.png` y `02-wireshark-fwknop.png`.
-- `lab/resultados/pruebas.txt`: salida real de las pruebas.
+- `lab/resultados/pruebas.txt`: salida real de las pruebas funcionales.
+- `lab/resultados/nmap.txt`: `filtered` antes de autorizar y `open` tras knock/SPA.
+- `lab/resultados/evidencias.txt`: reglas `iptables`, `fw-list` y journal (HMAC/replay).
+- `lab/resultados/persistencia.txt`: estado tras reiniciar la VM1.
 
 ## Notas
 

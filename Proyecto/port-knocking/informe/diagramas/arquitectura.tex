@@ -1,0 +1,23 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usetikzlibrary{positioning,arrows.meta}
+\begin{document}
+\begin{tikzpicture}[
+  node distance=2.2cm,
+  box/.style={draw, rounded corners, align=center, font=\small,
+              minimum height=1.15cm, inner sep=6pt},
+  client/.style={box, fill=blue!10, minimum width=2.9cm},
+  fw/.style={box, fill=orange!15, minimum width=3.4cm},
+  srv/.style={box, fill=green!10, minimum width=2.9cm},
+  daemon/.style={box, fill=gray!12, minimum width=3.2cm}
+]
+\node[client] (c) {Cliente\\VM2\\192.168.56.111};
+\node[fw, right=of c] (f) {Cortafuegos\\PROTECTED\\DROP 8080};
+\node[srv, right=of f] (s) {Servicio\\HTTP 8080};
+\node[daemon, below=1.0cm of f] (d) {knockd / fwknopd};
+\draw[-{Latex}, thick] (c) -- node[above, font=\scriptsize]{knock / SPA} (f);
+\draw[-{Latex}, thick] (f) -- node[below, font=\scriptsize]{regla temporal} (s);
+\draw[-{Latex}, dashed] (d) -- (f);
+\end{tikzpicture}
+\end{document}

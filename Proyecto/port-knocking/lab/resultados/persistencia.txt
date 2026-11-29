@@ -1,0 +1,19 @@
+### Estado tras reiniciar la VM1
+active
+active
+active
+active
+--- iptables ---
+-P INPUT ACCEPT
+-A INPUT -j FWKNOP_INPUT
+-A INPUT -p tcp -m tcp --dport 8080 -j PROTECTED
+-N PROTECTED
+-A PROTECTED -j DROP
+--- http ---
+LISTEN 0      5                                     0.0.0.0:8080       0.0.0.0:*    users:(("python3",pid=1623,fd=3))
+
+### knockd tras el reinicio
+HTTP 200
+
+### SPA tras el reinicio
+HTTP 200

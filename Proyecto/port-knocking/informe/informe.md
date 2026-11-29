@@ -56,6 +56,8 @@ El cliente envía paquetes a los puertos de la secuencia (por ejemplo, `7000, 80
 4. Lo envía en **un solo datagrama UDP** al puerto 62201.
 5. `fwknopd` comprueba el HMAC, descifra, valida la marca de tiempo y el **digest de replay**, y añade una regla temporal a la cadena `FWKNOP_INPUT`.
 
+![Formato del paquete SPA](diagramas/spa.png){ width=90% }
+
 La diferencia clave es que en SPA no hay secuencia que descubrir ni paquetes que reutilizar: el paquete es único, cifrado y autenticado.
 
 ## 1.5. Ejemplos de uso
@@ -93,6 +95,30 @@ Otras limitaciones: dependencia del cliente, gestión de claves, ventana de tiem
 
 El port knocking y SPA son **complementos** de estas medidas, no sustitutos.
 
+## 1.8. NAT, IPv6 y gestión de claves
+
+**NAT.** En SPA la IP que se autoriza viaja cifrada dentro del paquete (`-a`), así que el servidor no depende de la IP de origen del datagrama. Si el cliente está detrás de NAT, `-a` debe ser la IP pública de salida; `-R` permite resolverla y `-s` acepta la IP de origen (menos seguro). En port knocking, el servidor solo ve la IP NAT y abre la regla para esa IP; varios clientes tras el mismo NAT comparten acceso. `fwknop` también permite `--nat-access` para publicar un servicio interno.
+
+**IPv6.** `fwknop` soporta SPA sobre IPv6; el cortafuegos debe aplicar las reglas en `ip6tables`/`nftables`. `knockd` está pensado para IPv4; para IPv6 habría que adaptar la captura y las reglas.
+
+**Claves.** La clave Rijndael y la HMAC se guardan en `access.conf` (modo 600, root). Buenas prácticas: una clave por usuario o *stanza*, rotación periódica, revocación, no reutilizar la clave del laboratorio y, si se necesita autenticación asimétrica, usar GnuPG en lugar de clave compartida.
+
+## 1.9. Cuándo no usar port knocking/SPA
+
+- Cuando el servicio debe ser público y no se puede ocultar.
+- Cuando el cliente no puede enviar UDP (redes restrictivas) o cambia de IP constantemente.
+- Cuando se necesita autenticación fuerte del usuario: SPA no la proporciona.
+- Cuando hay requisitos de cumplimiento que exigen un control de acceso estándar (VPN, mTLS, 802.1X).
+- Cuando la latencia de establecimiento es crítica: añade un paso previo.
+- Como única medida frente a un *insider* o un atacante que ya está en la red.
+
+## 1.10. Detección por IDS
+
+- La secuencia de port knocking se parece a un **escaneo de puertos**; un IDS/IPS puede alertar o bloquearla.
+- SPA es un único datagrama UDP a 62201; no llama tanto la atención, pero un IDS puede marcarlo como tráfico desconocido.
+- Los intentos repetidos de secuencia o de HMAC fallidos son una señal útil para **fail2ban** y para el SIEM.
+- La solución no es ocultar el tráfico, sino **registrar y correlacionar**: `knockd` y `fwknopd` dejan trazas en `journald`.
+
 # 2. Herramientas seleccionadas
 
 ## 2.1. knockd
@@ -125,10 +151,12 @@ Configuración del servidor (`/etc/fwknop/access.conf`):
 SOURCE: 192.168.56.111
 REQUIRE_SOURCE_ADDRESS: Y
 OPEN_PORTS: tcp/8080
-KEY_BASE64: azmRu/iYFPGFFU0zaJJWx+rPsV1qcH6sXblVwrHLgT8=
-HMAC_KEY_BASE64: mnousYvDpEjPYKGbwgVOTUsW/cogxGf+021r9+0cbh2dP6KgG0AKpJ8FqeAEM8ddaQdfx/WwCUyUztIiaRQhxA==
+KEY_BASE64: azmRu/...T8=
+HMAC_KEY_BASE64: mnous...hxA==
 FW_ACCESS_TIMEOUT: 10
 ```
+
+Las claves completas están en `lab/access.conf` (claves de laboratorio).
 
 El paquete Debian de Debian 13 no incluye soporte de `libpcap`; `fwknopd` arranca en **modo servidor UDP** y escucha en el puerto 62201. El comportamiento es equivalente para el laboratorio.
 
@@ -156,6 +184,8 @@ El paquete Debian de Debian 13 no incluye soporte de `libpcap`; `fwknopd` arranc
 - Debian 13, `knockd 0.8`, `fwknop 2.6.11`, `iptables 1.8.11` (backend `nft`).
 - Servicio protegido: **HTTP en el puerto 8080** (`python3 -m http.server`).
 - Se protege el 8080 en lugar del 22 para no perder la sesión SSH de administración; el procedimiento es idéntico para SSH.
+
+![Arquitectura del laboratorio](diagramas/arquitectura.png){ width=90% }
 
 ## 3.2. Instalación
 
@@ -258,6 +288,39 @@ Non-corresponding HMAC for this stanza
 Replay detected from source IP: 192.168.56.111 ...
 ```
 
+### nmap antes y después
+
+Comando desde VM2:
+
+```bash
+nmap -sS -Pn -T4 --max-retries 1 -p 8080 192.168.56.110
+```
+
+| Estado | `8080/tcp` |
+| --- | --- |
+| Antes de autorizar | `filtered` |
+| Tras la secuencia knockd | `open` |
+| Tras el timeout | `filtered` |
+| Tras SPA | `open` |
+| Tras el timeout | `filtered` |
+
+Salida real:
+
+```text
+### 1. Antes de knock/SPA
+8080/tcp filtered http-proxy
+### 2. Secuencia knockd
+8080/tcp open  http-proxy
+### 3. Tras timeout
+8080/tcp filtered http-proxy
+### 4. SPA fwknop
+8080/tcp open  http-proxy
+### 5. Tras timeout
+8080/tcp filtered http-proxy
+```
+
+El servicio es **invisible** para nmap hasta que se autoriza; el escaneo no distingue el puerto de un servicio inexistente.
+
 ## 3.8. Capturas y análisis
 
 ### knockd
@@ -276,6 +339,64 @@ En la captura aparece **un solo datagrama UDP** de 225 bytes al puerto `62201`, 
 
 - **knockd**: tres paquetes en claro, fáciles de identificar y replicar.
 - **fwknop**: un paquete cifrado, con HMAC y protección de replay; mucho menos visible y más robusto.
+
+## 3.9. Evidencias de administración
+
+Reglas base del cortafuegos:
+
+```text
+-P INPUT ACCEPT
+-A INPUT -j FWKNOP_INPUT
+-A INPUT -p tcp -m tcp --dport 8080 -j PROTECTED
+-N PROTECTED
+-A PROTECTED -j DROP
+```
+
+Tras una SPA válida, `fwknopd` añade una regla temporal a `FWKNOP_INPUT`:
+
+```text
+-A FWKNOP_INPUT -s 192.168.56.111/32 -p tcp -m tcp --dport 8080 \
+  -m comment --comment _exp_... -j ACCEPT
+```
+
+`fwknopd --fw-list` muestra la regla y su expiración. El journal registra los fallos de HMAC y los *replays*:
+
+```text
+fwknopd: (stanza #1) Non-corresponding HMAC for this stanza
+fwknopd: Replay detected from source IP: 192.168.56.111 ...
+```
+
+Los ficheros completos están en `lab/resultados/evidencias.txt` y `lab/resultados/pruebas.txt`.
+
+## 3.10. Persistencia tras reinicio
+
+El laboratorio sobrevive a un reinicio con dos unidades systemd:
+
+- `portknocking-firewall.service`: aplica las reglas base (cadena `PROTECTED` y salto desde `INPUT`).
+- `portknocking-http.service`: arranca el servicio HTTP de prueba en 8080.
+- `knockd` y `fwknop-server` ya están habilitados.
+
+Tras reiniciar la VM1:
+
+| Unidad | Estado |
+| --- | --- |
+| `portknocking-firewall` | `active` |
+| `portknocking-http` | `active` |
+| `knockd` | `active` |
+| `fwknop-server` | `active` |
+
+```text
+--- iptables ---
+-P INPUT ACCEPT
+-A INPUT -j FWKNOP_INPUT
+-A INPUT -p tcp -m tcp --dport 8080 -j PROTECTED
+-N PROTECTED
+-A PROTECTED -j DROP
+```
+
+Las pruebas siguen funcionando: knockd y SPA devuelven HTTP 200. Resultados en `lab/resultados/persistencia.txt`.
+
+Scripts: `persistencia.sh`, `firewall-base.sh` y las dos unidades systemd, en `lab/`.
 
 # 4. Conclusiones
 
@@ -300,7 +421,7 @@ En la captura aparece **un solo datagrama UDP** de 225 bytes al puerto `62201`, 
 
 | Fase | Horas |
 | --- | ---: |
-| Documentación (conceptos, comparativa, redacción) | 6 |
-| Implementación (VM, cortafuegos, knockd, fwknop, pruebas) | 3 |
+| Documentación (conceptos, comparativa, redacción) | 7 |
+| Implementación (VM, cortafuegos, knockd, fwknop, pruebas, persistencia) | 4 |
 | Presentación (guion y diapositivas) | 2 |
-| **Total** | **11** |
+| **Total** | **13** |
