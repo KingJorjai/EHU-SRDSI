@@ -52,6 +52,8 @@ Los ficheros se copian a `docs/assets/pdf/` al construir el sitio. Puedes abrirl
 - [Informe Lab OpenSSH](../assets/pdf/informe-openssh.pdf)
 - [Informe Actividad MACsec](../assets/pdf/informe-macsec.pdf)
 - [Informe Actividad IMAPv4](../assets/pdf/informe-imap.pdf)
+- [Informe Actividad DNS con BIND](../assets/pdf/informe-dns.pdf)
+- [Entrega Actividad DNS (ZIP)](../assets/pdf/entrega-dns.zip)
 
 ## Referencia
 

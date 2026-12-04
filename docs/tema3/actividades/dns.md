@@ -3,6 +3,8 @@
 Práctica de servidor de nombres sobre Debian: servidor caché, zona autorizada directa e inversa, servidor secundario, transferencias de zona con TSIG, DNSSEC y delegación segura.
 
 [:material-file-pdf-box: Enunciado de la actividad (PDF)](../../assets/pdf/lab-dns-actividad.pdf){ .md-button }
+[:material-file-pdf-box: Informe completo (PDF)](../../assets/pdf/informe-dns.pdf){ .md-button }
+[:material-download: Entrega completa (ZIP)](../../assets/pdf/entrega-dns.zip){ .md-button }
 
 !!! warning "Requiere la VM"
     La instalación de BIND, las zonas y las capturas se hacen en la VM Debian (`user1`). Los pasos que dependen de ella están marcados como **VM**. La actividad completa usa dos VM para el servidor secundario.
@@ -12,6 +14,8 @@ Práctica de servidor de nombres sobre Debian: servidor caché, zona autorizada 
 - Paquetes: `bind9`, `bind9-utils` y `bind9-dnsutils`.
 - Dominio de ejemplo: `srdsi.lab`; servidor `dns1.srdsi.lab`.
 - La red de la UPV/EHU **no permite consultas a servidores DNS externos**; por eso el laboratorio usa reenviadores y pruebas locales.
+
+![Topología del laboratorio DNS](../../assets/img/lab-dns/topologia.png)
 
 ## 1. Servidor caché
 

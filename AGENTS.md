@@ -185,6 +185,7 @@ OpenSSH y TLS/DTLS:
 - PKI2 ejecutado en la VM y documentado en `docs/tema1/lab-pki/pki2.md`; informe en `Tema 1 .../lab-pki/informe-pki2/informe.pdf` (17 páginas, con índice y dedicación de horas). Incluye capturas de `CertificateStatus` (TLS 1.2), `status_request` (TLS 1.3), de la revocación con stapling y de las dos consultas de Apache al OCSP (subCA 4748 y usuario 4747) en el extra E.
 - Gotchas de PKI2: la clave que genera `gen_solicitud.sh` está cifrada y Apache se queda en `systemd-ask-password` si no se descifra; el respondedor lee `index.txt` al arrancar y hay que reiniciarlo tras emitir/revocar; la clave del respondedor necesita `-passin`; el certificado de la subCA lleva AIA, así que `SSLOCSPEnable` valida también el intermedio y hace falta un respondedor de la raíz en 4748 y publicar `subCA.crt`/`rootCA.crt` en las URL de AIA; el navegador puede quedarse esperando si esas URL no resuelven.
 - La actividad Apache y PKI2 comparten el sitio HTTPS, pero no los certificados: la actividad usa el paquete de `actividad-apache/`; PKI2, los de la PKI de la fase 1.
+- Actividad DNS: `actividad-dns/informe/` (informe.md, informe.pdf, `bind.zip`, `iflatex/`) y `entrega-dns.zip`. El sitio publica `informe-dns.pdf`, `entrega-dns.zip` y la topología, enlazados desde `docs/tema3/actividades/dns.md`.
 
 ## Limitaciones y gotchas
 
