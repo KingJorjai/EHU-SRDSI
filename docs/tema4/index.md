@@ -1,0 +1,23 @@
+# Tema 4 — Seguridad operacional
+
+Mecanismos que protegen la **operativa** de la red: cortafuegos, servidores proxy, detección y prevención de intrusiones, VPN y gestión unificada. El objetivo no es solo impedir intrusiones, sino reducir la superficie de ataque y tener visibilidad y control sobre lo que ocurre en la red.
+
+En este repositorio están disponibles las transparencias de **4.1 Introducción** y **4.2 Firewalls**, junto con la actividad de firewall con `iptables` y GNS3.
+
+[:material-file-pdf-box: Transparencias — Tema 4 (4.1 y 4.2) (PDF)](../assets/pdf/SRDSI_T4-1-2.pdf){ .md-button }
+[:material-file-pdf-box: Enunciado — Actividad firewall (PDF)](../assets/pdf/lab-firewall-actividad.pdf){ .md-button }
+
+## Teoría
+
+- [Introducción a la seguridad operacional](teoria/seguridad-operacional.md): qué protege, mecanismos que integra y defensa en profundidad.
+- [Firewalls](teoria/firewalls.md): tipos de filtrado, clasificación, topologías, recomendaciones y su traducción a `iptables`.
+
+## Actividades
+
+- [Actividad firewall con iptables](actividades/firewall.md): red con DMZ, políticas de filtrado, NAT y análisis del tráfico con GNS3 y Wireshark.
+
+!!! note "Alcance del material"
+    Las transparencias cubren **4.1 Introducción** y **4.2 Firewalls**. Los apartados **4.3 Servidores proxy**, **4.4 IDS/IPS**, **4.5 VPN** y **4.6 Gestión unificada** se consultan en el material oficial de eGela.
+
+!!! warning "La actividad necesita la VM"
+    La actividad se ejecuta sobre la VM Debian con GNS3, el contenedor `iptermlog.tar.gz` y el proyecto `srdsi-firewall`. Sin ese entorno no se pueden obtener capturas ni resultados reales; la página de la actividad marca cada paso como **VM**.

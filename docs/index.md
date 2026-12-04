@@ -28,9 +28,15 @@ Documentación de **Seguridad, Rendimiento y Disponibilidad de Servicios e Infra
 
     [:octicons-arrow-right-24: Tema 3](tema3/index.md)
 
+- :material-shield-outline: **Tema 4 — Seguridad operacional**
+
+    Cortafuegos, tipos de filtrado, topologías con DMZ y la actividad de iptables con GNS3.
+
+    [:octicons-arrow-right-24: Tema 4](tema4/index.md)
+
 - :material-clipboard-check: **Ejercicios resueltos**
 
-    GnuPG, PGP, TLS/DTLS, OpenSSH, Apache, Lynis, DNS, correo e IMAP, con comandos y resultados esperados.
+    GnuPG, PGP, TLS/DTLS, OpenSSH, Apache, Lynis, DNS, correo, IMAP y firewall, con comandos y resultados esperados.
 
     [:octicons-arrow-right-24: Ejercicios](tema3/index.md)
 

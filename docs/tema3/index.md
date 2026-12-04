@@ -27,4 +27,4 @@ Seguridad de los servicios de red: endurecimiento del servidor, servicio web (Ap
 - Los certificados de la actividad Apache están en [Certificados y claves de laboratorio](../recursos/certificados.md#apache-ca-subca-y-certificados-de-usuario).
 
 !!! note "Alcance del material"
-    Los PDFs cubren **3.1**, **3.2**, **3.3 (DNS)** y **3.4 (correo electrónico)**. El **Tema 4** no está en este repositorio; consulta el material oficial en eGela.
+    Los PDFs cubren **3.1**, **3.2**, **3.3 (DNS)** y **3.4 (correo electrónico)**. El **Tema 4** se documenta en [Seguridad operacional](../tema4/index.md).

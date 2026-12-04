@@ -151,6 +151,13 @@ nav:
           - DNS con BIND: tema3/actividades/dns.md
           - Correo (SMTP y POP3): tema3/actividades/correo.md
           - IMAPv4: tema3/actividades/imap.md
+  - Tema 4:
+      - tema4/index.md
+      - Teoría:
+          - Seguridad operacional: tema4/teoria/seguridad-operacional.md
+          - Firewalls: tema4/teoria/firewalls.md
+      - Actividades:
+          - Firewall con iptables: tema4/actividades/firewall.md
   - Chuletas:
       - Comandos: chuletas/comandos.md
       - Antes del examen: chuletas/antes-del-examen.md

@@ -38,7 +38,7 @@
 ## Cómo usarlo
 
 - Pulsa `/` o usa la lupa para buscar cualquier comando o concepto.
-- Navega con las pestañas: **Guía**, **Tema 1**, **Tema 2**, **Tema 3**, **Chuletas** y **Recursos**.
+- Navega con las pestañas: **Guía**, **Tema 1**, **Tema 2**, **Tema 3**, **Tema 4**, **Chuletas** y **Recursos**.
 - Para el examen, descarga el ZIP offline y descomprímelo en el USB. Si el navegador bloquea la búsqueda con `file://`, sirve la carpeta con `python3 -m http.server`.
 
 <details>
@@ -73,6 +73,7 @@ El sitio se publica automáticamente en GitHub Pages al hacer push a `main`.
 - `Tema 1: Introducción a la seguridad informática/` — teoría, actividad de criptografía, estudio de CA y laboratorio PKI.
 - `Tema 2: Seguridad en la comunicación/` — teoría, laboratorio SSL, laboratorio OpenSSH, ejercicios TLS/DTLS y actividad MACsec.
 - `Tema 3: Seguridad en los servicios/` — teoría 3.1–3.2, actividad Apache con certificados y actividad Lynis.
+- `Tema 4: Seguridad operacional/` — teoría 4.1–4.2 y actividad de firewall con iptables/GNS3.
 - `docs/` — fuente del sitio MkDocs publicado.
 - `mkdocs.yml`, `mkdocs.offline.yml`, `requirements.txt` y `scripts/` — construcción y bundle offline.
 - `.github/workflows/docs.yml` — construcción y despliegue en GitHub Pages.

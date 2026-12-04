@@ -4,6 +4,12 @@ SRDSI_Debian13_DNS/
 /SRDSI/
 *.vdi
 
+# VM GNS3 y contenedor Docker de la actividad firewall (fuera del repo)
+**/SRDSI-Debian11-GNS3*.zip
+**/SRDSI-Debian11-GNS3*.zip.part
+**/iptermlog*.tar.gz
+**/iptermlog*.tar.gz.part
+
 # Restos de compilación LaTeX
 *.aux
 *.log

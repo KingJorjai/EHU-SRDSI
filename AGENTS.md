@@ -38,10 +38,14 @@ Repo público de prácticas de **Seguridad, Rendimiento y Disponibilidad de Serv
   - `SRDSI_T3-1-2.pdf` — teoría 3.1 (servicios seguros) y 3.2 (servicio WWW), image-based.
   - `actividad-apache/` — `Actividad_Apache.pdf`, `certificados/` (CA, subCA, servidor y dos `.p12`) y `configs/` (vhosts HTTP/HTTPS/mTLS).
   - `actividad-lynis/` — `Lynis-hardening-tool.pdf`.
+- `Tema 4: Seguridad operacional/`
+  - `SRDSI_T4-1-2.pdf` — teoría 4.1 (introducción) y 4.2 (firewalls), image-based.
+  - `actividad-firewall/` — `lab_firewall.pdf` (iptables, GNS3, DMZ). Los artefactos de la VM (`SRDSI-Debian11-GNS3*.zip`, `iptermlog*.tar.gz`) **no se versionan**.
 - `docs/` — fuente MkDocs del sitio:
-  - `guia/`, `tema1/{teoria,comandos,actividades,lab-pki}/`, `tema2/{teoria,comandos,actividades,lab-ssl}/`, `tema3/{teoria,actividades}/`, `chuletas/`, `recursos/`.
+  - `guia/`, `tema1/{teoria,comandos,actividades,lab-pki}/`, `tema2/{teoria,comandos,actividades,lab-ssl}/`, `tema3/{teoria,actividades}/`, `tema4/{teoria,actividades}/`, `chuletas/`, `recursos/`.
   - T2-5 y MACsec: `docs/tema2/teoria/nivel-enlace.md` y `docs/tema2/actividades/macsec.md`.
   - Tema 3: `docs/tema3/teoria/{servicios-seguros,servicio-www}.md` y `docs/tema3/actividades/{apache,lynis}.md`.
+  - Tema 4: `docs/tema4/teoria/{seguridad-operacional,firewalls}.md` y `docs/tema4/actividades/firewall.md`.
   - PKI 2ª fase: `docs/tema1/lab-pki/pki2.md`.
 - `assets/banner.svg`, `assets/preview.png` — solo para el README; no forman parte del sitio.
 - `mkdocs.yml`, `mkdocs.offline.yml`, `requirements.txt`, `scripts/prepare_docs_assets.sh`, `.github/workflows/docs.yml` — construcción, bundle offline y despliegue.
@@ -186,6 +190,14 @@ OpenSSH y TLS/DTLS:
 - Gotchas de PKI2: la clave que genera `gen_solicitud.sh` está cifrada y Apache se queda en `systemd-ask-password` si no se descifra; el respondedor lee `index.txt` al arrancar y hay que reiniciarlo tras emitir/revocar; la clave del respondedor necesita `-passin`; el certificado de la subCA lleva AIA, así que `SSLOCSPEnable` valida también el intermedio y hace falta un respondedor de la raíz en 4748 y publicar `subCA.crt`/`rootCA.crt` en las URL de AIA; el navegador puede quedarse esperando si esas URL no resuelven.
 - La actividad Apache y PKI2 comparten el sitio HTTPS, pero no los certificados: la actividad usa el paquete de `actividad-apache/`; PKI2, los de la PKI de la fase 1.
 - Actividad DNS: `actividad-dns/informe/` (informe.md, informe.pdf, `bind.zip`, `iflatex/`) y `entrega-dns.zip`. El sitio publica `informe-dns.pdf`, `entrega-dns.zip` y la topología, enlazados desde `docs/tema3/actividades/dns.md`.
+
+## Tema 4
+
+- Teoría: `docs/tema4/teoria/{seguridad-operacional,firewalls}.md`; actividad: `docs/tema4/actividades/firewall.md`.
+- `SRDSI_T4-1-2.pdf` cubre 4.1 y 4.2 (31 diapositivas, image-based; OCR con `tesseract` en inglés). 4.3–4.6 no están.
+- La actividad de firewall necesita la VM Debian con GNS3, el contenedor `iptermlog.tar.gz` y el proyecto `srdsi-firewall`; **no se ha ejecutado** y no hay resultados propios.
+- Los ficheros `fw-rules.sh` y `fw-ejerc2..8.txt` viven en `/root` de la VM y no están en el repo.
+- El PDF corta la condición 4 de la política general («No permitir a los servidores de la DMZ establecer conexiones…»).
 
 ## Limitaciones y gotchas
 
