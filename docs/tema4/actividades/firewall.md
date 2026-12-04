@@ -30,6 +30,9 @@ docker load < iptermlog.tar.gz
 tar xvzf srdsi-firewall.tar.gz -C /ruta/destino
 ```
 
+!!! note "Formato del contenedor"
+    `iptermlog.tar.gz` es un **tar de imagen Docker** sin compresión adicional (imagen `iptermlog:latest`). `gzip -t` falla, pero `docker load` lo acepta igualmente.
+
 Lanza GNS3 **sin actualizar**, abre el proyecto `srdsi-firewall`, arranca todos los dispositivos y abre las consolas de los PC y del cortafuegos `FW`.
 
 Antes de empezar, personaliza `/var/www/html/index.html` en los tres servidores web para que incluya el nombre del grupo.

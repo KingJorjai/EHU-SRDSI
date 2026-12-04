@@ -197,6 +197,7 @@ OpenSSH y TLS/DTLS:
 - `SRDSI_T4-1-2.pdf` cubre 4.1 y 4.2 (31 diapositivas, image-based; OCR con `tesseract` en inglés). 4.3–4.6 no están.
 - La actividad de firewall necesita la VM Debian con GNS3, el contenedor `iptermlog.tar.gz` y el proyecto `srdsi-firewall`; **no se ha ejecutado** y no hay resultados propios.
 - Los ficheros `fw-rules.sh` y `fw-ejerc2..8.txt` viven en `/root` de la VM y no están en el repo.
+- `iptermlog.tar.gz` es un tar de imagen Docker (`iptermlog:latest`) sin gzip adicional; `docker load` lo acepta igual.
 - El PDF corta la condición 4 de la política general («No permitir a los servidores de la DMZ establecer conexiones…»).
 
 ## Limitaciones y gotchas
