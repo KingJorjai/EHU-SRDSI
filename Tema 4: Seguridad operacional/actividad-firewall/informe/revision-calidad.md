@@ -22,6 +22,7 @@
 | R-12 | minor | La tabla del ejercicio 8 se partía dejando filas huérfanas. | Se redujo la figura 3 al 90 % y se movió la nota de Wireshark después de la tabla. | Página 7 con la tabla completa. |
 | R-13 | minor | La figura 2 de la página citaba solo `FORWARD` e `INPUT`. | Se añadió `OUTPUT` a la leyenda. | `docs/tema4/actividades/firewall.md`. |
 | R-14 | minor | «La única dirección pública de la LAN» era impreciso. | Se cambió por «de la organización». | Sección 2 del informe. |
+| R-15 | minor | La figura 1 del informe era un esquema TikZ, no una captura del simulador. | Se sustituyó por `img/topologia-gns3.png`, captura real de GNS3 tomada con la VM en headless. | Figura 1 del PDF y del informe. |
 
 ## Comprobaciones cuantitativas
 

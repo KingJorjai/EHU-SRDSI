@@ -112,7 +112,7 @@ La VM (`SRDSI-Debian11-GNS3/`, `.vdi`), el ZIP y `iptermlog.tar.gz` quedan fuera
 ### Tarea 8 — Informe
 
 - [x] Crear `informe.md` con introducción, topología, metodología, ejercicios, resultados, conclusiones y tiempo.
-- [x] Generar la figura `img/topologia.tex` → `topologia.png` (TikZ, escala de grises) y verificar el render.
+- [x] Capturar la topología real de GNS3 en `img/topologia-gns3.png` (VM en headless y `scrot`) y verificar el render.
 - [x] Compilar con `make informe` (Pandoc + iflatex); 11 páginas.
 - [x] Revisar visualmente las páginas 1, 2, 3, 7 y 11.
 

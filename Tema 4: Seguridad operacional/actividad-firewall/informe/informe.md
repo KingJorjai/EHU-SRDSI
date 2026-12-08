@@ -45,7 +45,7 @@ El escenario está formado por un **firewall de tres interfaces** (*triple-homed
 
 La red local se conecta al firewall por `eth1`; la DMZ, por `eth2`; e Internet, por `eth0`. La única dirección pública de la organización es la de `eth0` del firewall, `203.0.113.10`.
 
-![Topología del laboratorio](img/topologia.png){ width=100% }
+![Captura de la topología en GNS3](img/topologia-gns3.png){ width=100% }
 
 ## 2.1. Software
 

@@ -197,6 +197,7 @@ OpenSSH y TLS/DTLS:
 - `SRDSI_T4-1-2.pdf` cubre 4.1 y 4.2 (31 diapositivas, image-based; OCR con `tesseract` en inglés). 4.3–4.6 no están.
 - Actividad de firewall **ejecutada** en la VM `SRDSI-Debian11-GNS3` (GNS3 2.2.27, Docker 20.10.11, iptables legacy). Resultados en `actividad-firewall/{resultados,capturas}` e informe en `actividad-firewall/informe/informe.pdf`.
 - El proyecto GNS3 se extrae de `~/Images-GNS3/srdsi-firewall.tar.gz` dentro de la VM; los nodos son contenedores Docker y se pueden controlar con `docker exec`.
+- La figura 1 del informe es una **captura real de GNS3** (`informe/img/topologia-gns3.png`), no un esquema: se tomó con la VM en headless y `scrot`.
 - `iptermlog.tar.gz` es un tar de imagen Docker (`iptermlog:latest`) sin gzip adicional; `docker load` lo acepta igual.
 - La imagen `iptermpluswebssh` arranca **Apache 2**, no `lighttpd`.
 - El PDF corta la condición 4 de la política general («No permitir a los servidores de la DMZ establecer conexiones…»).
@@ -211,7 +212,7 @@ OpenSSH y TLS/DTLS:
 - En los nodos Docker de GNS3, `/root` es un volumen: `docker cp archivo $C:/root/` devuelve 0 pero el fichero no aparece. Copia a `/tmp` y ejecuta desde allí.
 - `fw-rules.sh` vacía reglas pero **no restablece las políticas**; para repetir la etapa 1 tras una etapa con `DROP`, ejecuta antes `iptables -P INPUT ACCEPT; iptables -P FORWARD ACCEPT; iptables -P OUTPUT ACCEPT`.
 - El host no tiene `tcpdump`; las capturas se leen con `tshark` o dentro de los contenedores.
-- Las capturas de pantalla se toman con `VBoxManage controlvm ... screenshotpng`; el salvapantallas (`xscreensaver`) debe desactivarse antes y `xdotool`/`wmctrl` se instalan con `apt-get`.
+- Para capturar la VM sin abrir ventanas: `VBoxManage startvm ... --type headless`, iniciar sesión por teclado, ajustar la resolución (`xrandr --output Virtual1 --mode 1360x768`) y usar `scrot` dentro de la VM. `VBoxManage screenshotpng` puede devolver negro tras el login con VMSVGA. Desactivar `xscreensaver`.
 - La VM2 (`SRDSI_Debian13_DNS`) se ha clonado de la VM1 y traía **las mismas MAC/IP**. Se han regenerado sus MAC, se le asignó `192.168.56.111` en host-only y se ha usado NAT port-forward `localhost:2222` para el primer arranque. No arranques las dos sin corregir eso.
 - `run-lab.sh`/`ws_shot.sh` dependen del alias SSH `SRDSI` y de `/media/sf_SRDSI` apuntando a la raíz del repo. Si cambia el layout, revisa ambos.
 - En la actividad MACsec, el PDF usa `enp0s3`/`ens33`, pero en este entorno `enp0s3` es NAT y no conecta las VM. Usa `enp0s9` (NAT Network `macsecnet`); si el EtherType `0x88e5` no pasara, cambia esa NIC a **Internal Network**.

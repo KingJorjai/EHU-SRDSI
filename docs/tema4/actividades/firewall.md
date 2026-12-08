@@ -22,8 +22,6 @@ El escenario representa una entidad con una red local conectada a Internet media
 | `INTERNET` | `89.54.0.1/24` y `203.0.113.1/24`. |
 | Ficheros de trabajo | En `/root` de `FW`: `fw-rules.sh` y `fw-ejerc2.txt` … `fw-ejerc8.txt`. |
 
-![Topología del laboratorio](../../assets/img/lab-firewall/topologia.png)
-
 !!! note "Nombres e IP"
     El escenario incluye en `/etc/hosts` la resolución de los nombres de los PC y de las páginas web para no depender de DNS. En una red real, una máquina con IP privada no sería accesible directamente desde Internet.
 

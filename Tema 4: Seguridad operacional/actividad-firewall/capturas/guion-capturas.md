@@ -4,14 +4,30 @@ Capturas tomadas de la pantalla virtual de la VM `SRDSI-Debian11-GNS3` para docu
 
 ## Preparación de la VM
 
+Arrancar la VM **sin abrir ventana** en el escritorio:
+
 ```bash
-VBoxManage startvm "SRDSI-Debian11-GNS3" --type gui
+VBoxManage startvm "SRDSI-Debian11-GNS3" --type headless
 ```
 
-En la pantalla de login: usuario `user1`, contraseña `user1`. Para evitar que el salvapantallas bloquee las capturas:
+En el login, escribir usuario y contraseña con el teclado virtual de VirtualBox (`user1` / `user1`). Después, por SSH:
 
 ```bash
+ssh -p 2222 user1@127.0.0.1
+```
+
+Ajustar la resolución y evitar que el salvapantallas bloquee las capturas:
+
+```bash
+export DISPLAY=:0 XAUTHORITY=/home/user1/.Xauthority
+xrandr --output Virtual1 --mode 1360x768
 pkill xscreensaver
+```
+
+Las capturas se hacen dentro de la VM con `scrot`, porque `VBoxManage controlvm ... screenshotpng` puede devolver negro tras el login con el driver VMSVGA:
+
+```bash
+scrot /tmp/captura.png
 ```
 
 ## GNS3
@@ -24,7 +40,7 @@ Abrir el proyecto desde la línea de comandos:
 
 Cerrar el aviso de actualización, maximizar la ventana y arrancar todos los nodos: `Ctrl+A` para seleccionarlos todos, clic derecho sobre uno y **Start**. Los nodos pasan a verde y `docker ps` muestra seis contenedores.
 
-Captura: `01-topologia-gns3.png` (completa) y `01-topologia-gns3-crop.png` (recorte usado en el sitio).
+Captura: `01-topologia-gns3.png` (completa), `01-topologia-gns3-crop.png` (recorte usado en el sitio) e `informe/img/topologia-gns3.png` (captura para el informe, tomada en headless).
 
 ## Terminales
 
