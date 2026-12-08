@@ -1,0 +1,18 @@
+== etapa 2: politicas DROP
+FALLO LAN -> FW (ping)
+FALLO DMZ -> FW (ping)
+FALLO EXT -> FW (ping)
+FALLO LAN -> DMZ (ping)
+FALLO DMZ -> LAN (ping)
+FALLO LAN -> EXT (ping)
+FALLO EXT -> LAN (ping)
+FALLO LAN -> DMZ (web)
+FALLO LAN -> EXT (web)
+FALLO EXT -> DMZ privada (web)
+FALLO EXT -> FW publica (web)
+FALLO LAN -> DMZ:22
+FALLO LAN -> EXT:22
+--- FW->PC_LAN
+FALLO
+--- FW->PC_EXT
+FALLO

@@ -48,7 +48,7 @@ La lista completa está en [PDFs originales](pdfs.md). Accesos rápidos:
 
 - **Teoría**: [Tema 1](../assets/pdf/SRDSI_T1-1.pdf) · [Tema 2](../assets/pdf/SRDSI_T2-1.pdf) · [Tema 3 (3.1-3.2)](../assets/pdf/SRDSI_T3-1-2.pdf) · [3.3 DNS](../assets/pdf/SRDSI_T3-3.pdf) · [3.4 Correo](../assets/pdf/SRDSI_T3-4.pdf) · [Tema 4 (4.1-4.2)](../assets/pdf/SRDSI_T4-1-2.pdf)
 - **Actividades**: [Lab PKI](../assets/pdf/lab-pki-enunciado.pdf) · [PKI2](../assets/pdf/lab-pki2-enunciado.pdf) · [Lab SSL](../assets/pdf/lab-ssl-actividad.pdf) · [OpenSSH](../assets/pdf/lab-openssh.pdf) · [TLS/DTLS](../assets/pdf/lab-tls-dtls.pdf) · [MACsec](../assets/pdf/lab-macsec-comandos.pdf) · [Apache](../assets/pdf/lab-apache-actividad.pdf) · [Lynis](../assets/pdf/lab-lynis.pdf) · [DNS](../assets/pdf/lab-dns-actividad.pdf) · [Correo](../assets/pdf/actividad-correo.pdf) · [Firewall](../assets/pdf/lab-firewall-actividad.pdf)
-- **Informes**: [PKI](../assets/pdf/informe-pki.pdf) · [PKI2](../assets/pdf/informe-pki2.pdf) · [SSL](../assets/pdf/informe-ssl.pdf) · [OpenSSH](../assets/pdf/informe-openssh.pdf) · [MACsec](../assets/pdf/informe-macsec.pdf) · [IMAP](../assets/pdf/informe-imap.pdf)
+- **Informes**: [PKI](../assets/pdf/informe-pki.pdf) · [PKI2](../assets/pdf/informe-pki2.pdf) · [SSL](../assets/pdf/informe-ssl.pdf) · [OpenSSH](../assets/pdf/informe-openssh.pdf) · [MACsec](../assets/pdf/informe-macsec.pdf) · [IMAP](../assets/pdf/informe-imap.pdf) · [DNS](../assets/pdf/informe-dns.pdf) · [Firewall](../assets/pdf/informe-firewall.pdf)
 
 ## Otros recursos
 

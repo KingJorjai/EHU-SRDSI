@@ -1,0 +1,23 @@
+=== ETAPA 5
+Chain PREROUTING (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain INPUT (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain POSTROUTING (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 SNAT       all  --  *      eth2    192.168.1.0/24       0.0.0.0/0            to:10.10.10.1
+--- tcpdump PC_DMZ (despues de NAT)
+14:39:39.521418 IP 10.10.10.1.39200 > 10.10.10.30.80: Flags [S], seq 411659630, win 64240, options [mss 1460,sackOK,TS val 1935608453 ecr 0,nop,wscale 7], length 0
+14:39:39.521426 IP 10.10.10.30.80 > 10.10.10.1.39200: Flags [S.], seq 2680914221, ack 411659631, win 65160, options [mss 1460,sackOK,TS val 2018168360 ecr 1935608453,nop,wscale 7], length 0
+14:39:39.521476 IP 10.10.10.1.39200 > 10.10.10.30.80: Flags [.], ack 1, win 502, options [nop,nop,TS val 1935608453 ecr 2018168360], length 0
+14:39:39.523039 IP 10.10.10.1.39200 > 10.10.10.30.80: Flags [P.], seq 1:110, ack 1, win 502, options [nop,nop,TS val 1935608455 ecr 2018168360], length 109: HTTP: GET / HTTP/1.1
+14:39:39.523054 IP 10.10.10.30.80 > 10.10.10.1.39200: Flags [.], ack 110, win 509, options [nop,nop,TS val 2018168362 ecr 1935608455], length 0
+--- iptables -t nat
+Chain POSTROUTING (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    1    60 SNAT       all  --  *      eth2    192.168.1.0/24       0.0.0.0/0            to:10.10.10.1

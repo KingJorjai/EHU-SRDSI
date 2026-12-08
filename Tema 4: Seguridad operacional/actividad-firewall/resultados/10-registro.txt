@@ -1,0 +1,23 @@
+[sudo] password for user1: net.netfilter.nf_log_all_netns = 1
+=== ETAPA 9: registro
+    0     0 ACCEPT     tcp  --  eth2   eth1    10.10.10.30          192.168.1.0/24       multiport sports 80,443
+    0     0 ACCEPT     tcp  --  eth0   eth2    0.0.0.0/0            10.10.10.30          multiport dports 80,443
+    0     0 ACCEPT     tcp  --  eth2   eth0    10.10.10.30          0.0.0.0/0            multiport sports 80,443
+    0     0 ACCEPT     icmp --  eth1   eth0    192.168.1.0/24       0.0.0.0/0            icmptype 8
+    0     0 ACCEPT     icmp --  eth0   eth1    0.0.0.0/0            192.168.1.0/24       icmptype 0
+    0     0 ACCEPT     tcp  --  eth1   eth0    192.168.1.0/24       0.0.0.0/0            multiport dports 80,443
+    0     0 ACCEPT     tcp  --  eth0   eth1    0.0.0.0/0            192.168.1.0/24       multiport sports 80,443
+    0     0 LOG        all  --  *      *       0.0.0.0/0            0.0.0.0/0            limit: avg 10/min burst 20 /* Registro FORWARD no permitido */ LOG flags 0 level 4 prefix "FORWARD DROPPED: "
+--- generar trafico bloqueado EXT -> LAN
+--- /var/log/messages en FW
+Dec  8 14:22:42 FW rsyslogd: [origin software="rsyslogd" swVersion="8.4.2" x-pid="85" x-info="http://www.rsyslog.com"] start
+Dec  8 14:39:24 FW kernel: [ 1232.130378] device eth0 entered promiscuous mode
+Dec  8 14:39:37 FW kernel: [ 1245.522763] device eth0 entered promiscuous mode
+Dec  8 14:39:50 FW kernel: [ 1258.413870] device eth0 entered promiscuous mode
+Dec  8 14:41:01 FW kernel: [ 1329.333375] device eth0 entered promiscuous mode
+--- dmesg en FW
+[ 1247.576520] device eth0 left promiscuous mode
+[ 1258.413870] device eth0 entered promiscuous mode
+[ 1260.466198] device eth0 left promiscuous mode
+[ 1329.333375] device eth0 entered promiscuous mode
+[ 1330.351122] device eth0 left promiscuous mode

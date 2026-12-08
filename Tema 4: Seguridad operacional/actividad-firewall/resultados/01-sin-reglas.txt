@@ -1,0 +1,23 @@
+=== ETAPA 1: sin reglas (iptables vacio)
+Chain INPUT (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain FORWARD (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+== etapa 1: sin reglas
+OK    LAN -> FW (ping)
+OK    DMZ -> FW (ping)
+OK    EXT -> FW (ping)
+OK    LAN -> DMZ (ping)
+OK    DMZ -> LAN (ping)
+OK    LAN -> EXT (ping)
+OK    EXT -> LAN (ping)
+OK    LAN -> DMZ (web)
+OK    LAN -> EXT (web)
+OK    EXT -> DMZ privada (web)
+FALLO EXT -> FW publica (web)
+FALLO LAN -> DMZ:22
+FALLO LAN -> EXT:22

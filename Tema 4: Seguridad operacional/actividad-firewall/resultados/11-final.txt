@@ -1,0 +1,65 @@
+=== ETAPA 10: script final
+Chain FORWARD (policy DROP 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 ACCEPT     icmp --  eth1   eth2    192.168.1.0/24       10.10.10.0/24        icmptype 8
+    0     0 ACCEPT     icmp --  eth2   eth1    10.10.10.0/24        192.168.1.0/24       icmptype 0
+    0     0 ACCEPT     tcp  --  eth1   eth2    192.168.1.0/24       10.10.10.30          multiport dports 80,443
+    0     0 ACCEPT     tcp  --  eth2   eth1    10.10.10.30          192.168.1.0/24       multiport sports 80,443
+    0     0 ACCEPT     tcp  --  eth0   eth2    0.0.0.0/0            10.10.10.30          multiport dports 80,443
+    0     0 ACCEPT     tcp  --  eth2   eth0    10.10.10.30          0.0.0.0/0            multiport sports 80,443
+    0     0 DROP       all  --  *      *       0.0.0.0/0            0.0.0.0/0            ctstate INVALID
+    0     0 DROP       all  --  eth0   *       192.168.1.0/24       0.0.0.0/0           
+    0     0 DROP       all  --  eth0   *       10.10.10.0/24        0.0.0.0/0           
+    0     0 DROP       all  --  eth1   *       10.10.10.0/24        0.0.0.0/0           
+    0     0 DROP       all  --  eth2   *       192.168.1.0/24       0.0.0.0/0           
+    0     0 ACCEPT     icmp --  eth1   eth0    192.168.1.0/24       0.0.0.0/0            icmptype 8
+    0     0 ACCEPT     icmp --  eth0   eth1    0.0.0.0/0            192.168.1.0/24       icmptype 0
+    0     0 ACCEPT     tcp  --  eth1   eth0    192.168.1.0/24       0.0.0.0/0            multiport dports 80,443
+    0     0 ACCEPT     tcp  --  eth0   eth1    0.0.0.0/0            192.168.1.0/24       multiport sports 80,443
+    0     0 LOG        all  --  *      *       0.0.0.0/0            0.0.0.0/0            limit: avg 10/min burst 20 /* Registro FORWARD no permitido */ LOG flags 0 level 4 prefix "FORWARD DROPPED: "
+--- NAT
+Chain PREROUTING (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 DNAT       tcp  --  eth0   *       0.0.0.0/0            203.0.113.10         tcp spts:1024:65535 dpt:80 to:10.10.10.30:80
+    0     0 DNAT       tcp  --  eth0   *       0.0.0.0/0            203.0.113.10         tcp spts:1024:65535 dpt:443 to:10.10.10.30:443
+    0     0 DNAT       all  --  eth0   *       0.0.0.0/0            10.10.10.0/24        to:127.0.0.1
+    1    60 DNAT       all  --  eth0   *       0.0.0.0/0            192.168.1.0/24       to:127.0.0.1
+    0     0 ACCEPT     all  --  lo     *       127.0.0.1            0.0.0.0/0           
+    0     0 ACCEPT     all  --  lo     *       127.0.1.1            0.0.0.0/0           
+    0     0 ACCEPT     all  --  lo     *       192.168.1.1          0.0.0.0/0           
+    0     0 ACCEPT     all  --  lo     *       10.10.10.1           0.0.0.0/0           
+    0     0 ACCEPT     all  --  lo     *       203.0.113.10         0.0.0.0/0           
+    0     0 ACCEPT     all  --  eth1   *       192.168.1.0/24       0.0.0.0/0           
+    0     0 ACCEPT     all  --  eth2   *       10.10.10.0/24        0.0.0.0/0           
+
+Chain INPUT (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain POSTROUTING (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 SNAT       all  --  *      eth0    192.168.1.0/24       0.0.0.0/0            to:203.0.113.10
+    0     0 SNAT       all  --  *      eth2    192.168.1.0/24       0.0.0.0/0            to:10.10.10.1
+    0     0 ACCEPT     all  --  *      *       127.0.0.1            0.0.0.0/0           
+    0     0 ACCEPT     all  --  *      *       127.0.1.1            0.0.0.0/0           
+    0     0 ACCEPT     all  --  *      *       192.168.1.1          0.0.0.0/0           
+    0     0 ACCEPT     all  --  *      *       10.10.10.1           0.0.0.0/0           
+    0     0 ACCEPT     all  --  *      *       203.0.113.10         0.0.0.0/0           
+    0     0 ACCEPT     all  --  *      eth1    0.0.0.0/0            192.168.1.0/24      
+    0     0 ACCEPT     all  --  *      eth2    0.0.0.0/0            10.10.10.0/24       
+== etapa 10: script final
+OK    LAN -> FW (ping)
+OK    DMZ -> FW (ping)
+FALLO EXT -> FW (ping)
+OK    LAN -> DMZ (ping)
+FALLO DMZ -> LAN (ping)
+OK    LAN -> EXT (ping)
+FALLO EXT -> LAN (ping)
+OK    LAN -> DMZ (web)
+OK    LAN -> EXT (web)
+FALLO EXT -> DMZ privada (web)
+OK    EXT -> FW publica (web)
+FALLO LAN -> DMZ:22
+FALLO LAN -> EXT:22

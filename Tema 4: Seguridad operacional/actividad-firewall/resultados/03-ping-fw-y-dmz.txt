@@ -1,0 +1,42 @@
+=== ETAPA 3
+Chain INPUT (policy DROP 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 ACCEPT     all  --  lo     *       127.0.0.1            0.0.0.0/0           
+    0     0 ACCEPT     all  --  lo     *       127.0.1.1            0.0.0.0/0           
+    0     0 ACCEPT     all  --  lo     *       192.168.1.1          0.0.0.0/0           
+    0     0 ACCEPT     all  --  lo     *       10.10.10.1           0.0.0.0/0           
+    0     0 ACCEPT     all  --  lo     *       203.0.113.10         0.0.0.0/0           
+    0     0 ACCEPT     icmp --  eth1   *       192.168.1.0/24       0.0.0.0/0            icmptype 8 state NEW,RELATED,ESTABLISHED
+    0     0 ACCEPT     icmp --  eth2   *       10.10.10.0/24        0.0.0.0/0            icmptype 8 state NEW,RELATED,ESTABLISHED
+    0     0 LOG        all  --  *      *       0.0.0.0/0            0.0.0.0/0            LOG flags 0 level 4 prefix "INPUT DROPPED:"
+
+Chain FORWARD (policy DROP 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 ACCEPT     icmp --  eth1   eth2    192.168.1.0/24       10.10.10.0/24        icmptype 8
+    0     0 ACCEPT     icmp --  eth2   eth1    10.10.10.0/24        192.168.1.0/24       icmptype 0
+    0     0 LOG        all  --  *      *       0.0.0.0/0            0.0.0.0/0            LOG flags 0 level 4 prefix "FORWARD DROPPED:"
+
+Chain OUTPUT (policy DROP 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 ACCEPT     all  --  *      *       127.0.0.1            0.0.0.0/0           
+    0     0 ACCEPT     all  --  *      *       127.0.1.1            0.0.0.0/0           
+    0     0 ACCEPT     all  --  *      *       192.168.1.1          0.0.0.0/0           
+    0     0 ACCEPT     all  --  *      *       10.10.10.1           0.0.0.0/0           
+    0     0 ACCEPT     all  --  *      *       203.0.113.10         0.0.0.0/0           
+    0     0 ACCEPT     icmp --  *      eth1    0.0.0.0/0            192.168.1.0/24       icmptype 0 state RELATED,ESTABLISHED
+    0     0 ACCEPT     icmp --  *      eth2    0.0.0.0/0            10.10.10.0/24        icmptype 0 state RELATED,ESTABLISHED
+    0     0 LOG        all  --  *      *       0.0.0.0/0            0.0.0.0/0            LOG flags 0 level 4 prefix "OUTPUT DROPPED:"
+== etapa 3: ping al FW y LAN-DMZ
+OK    LAN -> FW (ping)
+OK    DMZ -> FW (ping)
+FALLO EXT -> FW (ping)
+OK    LAN -> DMZ (ping)
+FALLO DMZ -> LAN (ping)
+FALLO LAN -> EXT (ping)
+FALLO EXT -> LAN (ping)
+FALLO LAN -> DMZ (web)
+FALLO LAN -> EXT (web)
+FALLO EXT -> DMZ privada (web)
+FALLO EXT -> FW publica (web)
+FALLO LAN -> DMZ:22
+FALLO LAN -> EXT:22

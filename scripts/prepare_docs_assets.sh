@@ -60,6 +60,7 @@ copy "$T3/actividad-apache/Actividad_Apache.pdf"             "$DEST/pdf/lab-apac
 copy "$T3/actividad-lynis/Lynis-hardening-tool.pdf"          "$DEST/pdf/lab-lynis.pdf"
 copy "$T3/actividad-dns/Lab_DNS.pdf"                         "$DEST/pdf/lab-dns-actividad.pdf"
 copy "$T4/actividad-firewall/lab_firewall.pdf" "$DEST/pdf/lab-firewall-actividad.pdf"
+copy "$T4/actividad-firewall/informe/informe.pdf" "$DEST/pdf/informe-firewall.pdf"
 copy "$T3/actividad-dns/informe/informe.pdf"                 "$DEST/pdf/informe-dns.pdf"
 copy "$T3/actividad-dns/entrega-dns.zip"                     "$DEST/pdf/entrega-dns.zip"
 copy "$T3/actividad-correo/T3_actividad-correo.pdf"          "$DEST/pdf/actividad-correo.pdf"
@@ -96,6 +97,9 @@ copy_dir "$T3/actividad-apache/capturas"   "$DEST/capturas/lab-apache"
 copy_dir "$T3/actividad-imap/informe/img"  "$DEST/img/lab-imap"
 copy_dir "$T3/actividad-dns/capturas"      "$DEST/capturas/lab-dns"
 copy "$T3/actividad-dns/informe/img/topologia.png" "$DEST/img/lab-dns/topologia.png"
+copy_dir "$T4/actividad-firewall/capturas"   "$DEST/capturas/lab-firewall"
+copy_dir "$T4/actividad-firewall/resultados" "$DEST/resultados/firewall"
+copy_dir "$T4/actividad-firewall/informe/img" "$DEST/img/lab-firewall"
 copy_dir "$T3/actividad-dns/resultados"    "$DEST/resultados/dns"
 copy_dir "$T3/actividad-correo/capturas"   "$DEST/capturas/lab-correo"
 copy_dir "$T3/actividad-correo/resultados" "$DEST/resultados/correo"
@@ -111,6 +115,9 @@ for f in "$T1/lab-pki/scripts"/*.sh; do
 done
 for f in "$T3/actividad-dns"/*.sh; do
     [ -e "$f" ] && copy "$f" "$DEST/scripts/dns/$(basename "$f")"
+done
+for f in "$T4/actividad-firewall/scripts"/*.sh; do
+    [ -e "$f" ] && copy "$f" "$DEST/scripts/firewall/$(basename "$f")"
 done
 for f in "$T1/lab-pki/pki-config-files"/*.cnf; do
     [ -e "$f" ] && cp -a "$f" "$DEST/config/"

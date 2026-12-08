@@ -1,0 +1,8 @@
+started
+--- stage10: listener activo, acceso desde LAN
+FALLO (bloqueado por FORWARD)
+--- comprobacion local en PC_DMZ
+OK (listener activo)
+--- volver a stage1
+OK (sin reglas)
+--- restaurar stage10

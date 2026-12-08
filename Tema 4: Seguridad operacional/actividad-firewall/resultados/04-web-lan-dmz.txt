@@ -1,0 +1,22 @@
+=== ETAPA 4
+Chain FORWARD (policy DROP 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 ACCEPT     icmp --  eth1   eth2    192.168.1.0/24       10.10.10.0/24        icmptype 8
+    0     0 ACCEPT     icmp --  eth2   eth1    10.10.10.0/24        192.168.1.0/24       icmptype 0
+    0     0 ACCEPT     tcp  --  eth1   eth2    192.168.1.0/24       10.10.10.30          multiport dports 80,443
+    0     0 ACCEPT     tcp  --  eth2   eth1    10.10.10.30          192.168.1.0/24       multiport sports 80,443
+    0     0 LOG        all  --  *      *       0.0.0.0/0            0.0.0.0/0            LOG flags 0 level 4 prefix "FORWARD DROPPED:"
+== etapa 4: web LAN-DMZ
+OK    LAN -> FW (ping)
+OK    DMZ -> FW (ping)
+FALLO EXT -> FW (ping)
+OK    LAN -> DMZ (ping)
+FALLO DMZ -> LAN (ping)
+FALLO LAN -> EXT (ping)
+FALLO EXT -> LAN (ping)
+OK    LAN -> DMZ (web)
+FALLO LAN -> EXT (web)
+FALLO EXT -> DMZ privada (web)
+FALLO EXT -> FW publica (web)
+FALLO LAN -> DMZ:22
+FALLO LAN -> EXT:22

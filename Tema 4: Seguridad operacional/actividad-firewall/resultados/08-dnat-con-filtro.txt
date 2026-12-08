@@ -1,0 +1,24 @@
+=== ETAPA 7: DNAT + filtro
+Chain FORWARD (policy DROP 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 ACCEPT     icmp --  eth1   eth2    192.168.1.0/24       10.10.10.0/24        icmptype 8
+    0     0 ACCEPT     icmp --  eth2   eth1    10.10.10.0/24        192.168.1.0/24       icmptype 0
+    0     0 ACCEPT     tcp  --  eth1   eth2    192.168.1.0/24       10.10.10.30          multiport dports 80,443
+    0     0 ACCEPT     tcp  --  eth2   eth1    10.10.10.30          192.168.1.0/24       multiport sports 80,443
+    0     0 ACCEPT     tcp  --  eth0   eth2    0.0.0.0/0            10.10.10.30          multiport dports 80,443
+    0     0 ACCEPT     tcp  --  eth2   eth0    10.10.10.30          0.0.0.0/0            multiport sports 80,443
+    0     0 ACCEPT     icmp --  eth1   eth0    192.168.1.0/24       0.0.0.0/0            icmptype 8
+    0     0 ACCEPT     icmp --  eth0   eth1    0.0.0.0/0            192.168.1.0/24       icmptype 0
+    0     0 ACCEPT     tcp  --  eth1   eth0    192.168.1.0/24       0.0.0.0/0            multiport dports 80,443
+    0     0 ACCEPT     tcp  --  eth0   eth1    0.0.0.0/0            192.168.1.0/24       multiport sports 80,443
+    0     0 LOG        all  --  *      *       0.0.0.0/0            0.0.0.0/0            LOG flags 0 level 4 prefix "FORWARD DROPPED:"
+--- EXT -> publica
+OK
+--- tcpdump PC_DMZ (acceso publico DNAT)
+14:41:01.543979 IP 172.16.0.20.35326 > 10.10.10.30.80: Flags [S], seq 735748659, win 64240, options [mss 1460,sackOK,TS val 2153966278 ecr 0,nop,wscale 7], length 0
+14:41:01.544000 IP 10.10.10.30.80 > 172.16.0.20.35326: Flags [S.], seq 2699028694, ack 735748660, win 65160, options [mss 1460,sackOK,TS val 611427903 ecr 2153966278,nop,wscale 7], length 0
+14:41:01.544129 IP 172.16.0.20.35326 > 10.10.10.30.80: Flags [.], ack 1, win 502, options [nop,nop,TS val 2153966278 ecr 611427903], length 0
+14:41:01.544213 IP 172.16.0.20.35326 > 10.10.10.30.80: Flags [P.], seq 1:110, ack 1, win 502, options [nop,nop,TS val 2153966278 ecr 611427903], length 109: HTTP: GET / HTTP/1.1
+14:41:01.544227 IP 10.10.10.30.80 > 172.16.0.20.35326: Flags [.], ack 110, win 509, options [nop,nop,TS val 611427903 ecr 2153966278], length 0
+--- EXT -> privada 10.10.10.30 (aun permitida en etapa 7)
+OK

@@ -1,0 +1,73 @@
+===== FW
+FW
+eth0      Link encap:Ethernet  HWaddr 66:c5:bc:c1:41:2b  
+          inet addr:203.0.113.10  Bcast:203.0.113.255  Mask:255.255.255.0
+eth1      Link encap:Ethernet  HWaddr 12:98:02:21:02:75  
+          inet addr:192.168.1.1  Bcast:192.168.1.255  Mask:255.255.255.0
+eth2      Link encap:Ethernet  HWaddr 7a:b6:6e:28:3d:8d  
+          inet addr:10.10.10.1  Bcast:10.10.10.255  Mask:255.255.255.0
+lo        Link encap:Local Loopback  
+          inet addr:127.0.0.1  Mask:255.0.0.0
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         203.0.113.1     0.0.0.0         UG    0      0        0 eth0
+10.10.10.0      0.0.0.0         255.255.255.0   U     0      0        0 eth2
+192.168.1.0     0.0.0.0         255.255.255.0   U     0      0        0 eth1
+203.0.113.0     0.0.0.0         255.255.255.0   U     0      0        0 eth0
+===== PC_LAN
+PC_LAN
+eth0      Link encap:Ethernet  HWaddr 6e:b2:b7:b8:13:bf  
+          inet addr:192.168.1.10  Bcast:192.168.1.255  Mask:255.255.255.0
+lo        Link encap:Local Loopback  
+          inet addr:127.0.0.1  Mask:255.0.0.0
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         192.168.1.1     0.0.0.0         UG    0      0        0 eth0
+192.168.1.0     0.0.0.0         255.255.255.0   U     0      0        0 eth0
+===== PC_DMZ
+PC_DMZ
+eth0      Link encap:Ethernet  HWaddr d6:a3:44:74:da:57  
+          inet addr:10.10.10.30  Bcast:10.10.10.255  Mask:255.255.255.0
+lo        Link encap:Local Loopback  
+          inet addr:127.0.0.1  Mask:255.0.0.0
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         10.10.10.1      0.0.0.0         UG    0      0        0 eth0
+10.10.10.0      0.0.0.0         255.255.255.0   U     0      0        0 eth0
+===== PC_EXT
+PC_EXT
+eth0      Link encap:Ethernet  HWaddr b2:7c:b2:ad:a5:a0  
+          inet addr:172.16.0.20  Bcast:172.16.255.255  Mask:255.255.0.0
+lo        Link encap:Local Loopback  
+          inet addr:127.0.0.1  Mask:255.0.0.0
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         172.16.0.1      0.0.0.0         UG    0      0        0 eth0
+172.16.0.0      0.0.0.0         255.255.0.0     U     0      0        0 eth0
+===== INTERNET
+INTERNET
+eth0      Link encap:Ethernet  HWaddr ae:4f:50:59:4b:09  
+          inet addr:203.0.113.1  Bcast:203.0.113.255  Mask:255.255.255.0
+eth1      Link encap:Ethernet  HWaddr ee:14:64:5e:44:ce  
+          inet addr:89.54.0.1  Bcast:89.54.0.255  Mask:255.255.255.0
+lo        Link encap:Local Loopback  
+          inet addr:127.0.0.1  Mask:255.0.0.0
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         203.0.113.10    0.0.0.0         UG    0      0        0 eth0
+89.54.0.0       0.0.0.0         255.255.255.0   U     0      0        0 eth1
+172.16.0.0      89.54.0.12      255.255.0.0     UG    0      0        0 eth1
+203.0.113.0     0.0.0.0         255.255.255.0   U     0      0        0 eth0
+===== ISP
+ISP
+eth0      Link encap:Ethernet  HWaddr 3a:bf:a3:0d:89:ca  
+          inet addr:172.16.0.1  Bcast:172.16.255.255  Mask:255.255.0.0
+eth1      Link encap:Ethernet  HWaddr a2:9f:0b:8d:94:4a  
+          inet addr:89.54.0.12  Bcast:89.54.0.255  Mask:255.255.255.0
+lo        Link encap:Local Loopback  
+          inet addr:127.0.0.1  Mask:255.0.0.0
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         89.54.0.1       0.0.0.0         UG    0      0        0 eth1
+89.54.0.0       0.0.0.0         255.255.255.0   U     0      0        0 eth1
+172.16.0.0      0.0.0.0         255.255.0.0     U     0      0        0 eth0

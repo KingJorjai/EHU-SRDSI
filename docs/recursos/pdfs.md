@@ -56,6 +56,7 @@ Los ficheros se copian a `docs/assets/pdf/` al construir el sitio. Puedes abrirl
 - [Informe Actividad IMAPv4](../assets/pdf/informe-imap.pdf)
 - [Informe Actividad DNS con BIND](../assets/pdf/informe-dns.pdf)
 - [Entrega Actividad DNS (ZIP)](../assets/pdf/entrega-dns.zip)
+- [Informe Actividad firewall](../assets/pdf/informe-firewall.pdf)
 
 ## Referencia
 

@@ -3,23 +3,32 @@
 Práctica de cortafuegos sobre una red con **LAN, DMZ, Internet y sucursal remota**. Se estudian las reglas de filtrado y traducción de direcciones con **Netfilter/iptables** y se analiza el tráfico con `tcpdump`/Wireshark.
 
 [:material-file-pdf-box: Enunciado de la actividad (PDF)](../../assets/pdf/lab-firewall-actividad.pdf){ .md-button }
+[:material-file-pdf-box: Informe completo (PDF)](../../assets/pdf/informe-firewall.pdf){ .md-button }
 
-!!! warning "Requiere la VM y GNS3"
-    La actividad se ejecuta en la VM Debian con **GNS3**, el contenedor `iptermlog.tar.gz` y el proyecto `srdsi-firewall`. En este repositorio **no se han ejecutado** los ejercicios: no hay capturas ni resultados propios. Los pasos que dependen de ese entorno están marcados como **VM**.
+!!! success "Ejecutada en la VM y verificada"
+    La actividad se ha ejecutado en la VM `SRDSI-Debian11-GNS3` con GNS3 2.2.27, Docker 20.10.11 y `iptables` legacy. Las matrices de conectividad, capturas y logs están enlazados al final de la página.
 
 ## Entorno de trabajo
 
-El escenario representa una entidad con una red local conectada a Internet mediante un **firewall de tres interfaces** (*triple-homed*) con una **DMZ**. También hay una red local en una sucursal remota. Para simplificar, cada red tiene una única máquina con el servicio web (**lighttpd**).
+El escenario representa una entidad con una red local conectada a Internet mediante un **firewall de tres interfaces** (*triple-homed*) con una **DMZ**. También hay una red local en una sucursal remota. Para simplificar, cada red tiene una única máquina con servicio web.
 
 | Elemento | Detalle |
 | --- | --- |
-| Firewall `FW` | Tres interfaces. La única dirección pública de la LAN es la de `eth0`; `eth1` mira a la LAN. |
-| DMZ | Servidor web en `10.10.10.30`, publicado como `http://203.0.113.10`. |
-| Servidores web | Tres en total, uno por red; se personaliza su `index.html`. |
+| Firewall `FW` | `eth0` 203.0.113.10 (Internet), `eth1` 192.168.1.1 (LAN), `eth2` 10.10.10.1 (DMZ). |
+| `PC_LAN` | `192.168.1.10/24`, puerta de enlace `192.168.1.1`. |
+| `PC_DMZ` | `10.10.10.30/24`, puerta de enlace `10.10.10.1`; se publica como `http://203.0.113.10`. |
+| `PC_EXT` | `172.16.0.20/16`, host de Internet simulado. |
+| `ISP` | `172.16.0.1/16` y `89.54.0.12/24`. |
+| `INTERNET` | `89.54.0.1/24` y `203.0.113.1/24`. |
 | Ficheros de trabajo | En `/root` de `FW`: `fw-rules.sh` y `fw-ejerc2.txt` … `fw-ejerc8.txt`. |
+
+![Topología del laboratorio](../../assets/img/lab-firewall/topologia.png)
 
 !!! note "Nombres e IP"
     El escenario incluye en `/etc/hosts` la resolución de los nombres de los PC y de las páginas web para no depender de DNS. En una red real, una máquina con IP privada no sería accesible directamente desde Internet.
+
+!!! note "lighttpd y Apache"
+    El enunciado menciona `lighttpd`, pero la imagen `iptermpluswebssh` arranca **Apache 2** en los tres PC. Las pruebas se han hecho contra ese servidor.
 
 ## Puesta en marcha
 
@@ -27,7 +36,8 @@ El escenario representa una entidad con una red local conectada a Internet media
 
 ```bash
 docker load < iptermlog.tar.gz
-tar xvzf srdsi-firewall.tar.gz -C /ruta/destino
+cd ~/GNS3/projects
+tar xzf ~/Images-GNS3/srdsi-firewall.tar.gz
 ```
 
 !!! note "Formato del contenedor"
@@ -47,105 +57,147 @@ Antes de empezar, personaliza `/var/www/html/index.html` en los tres servidores 
 !!! note "Enunciado incompleto"
     El PDF corta la condición 4 después de «establecer conexiones». En la práctica se interpreta como restringir las conexiones salientes de la DMZ a lo imprescindible, pero conviene confirmarlo con el profesorado.
 
+## Resultado final
+
+Matriz de conectividad con el script completo:
+
+| Prueba | Resultado |
+| --- | --- |
+| LAN -> FW (`ping`) | OK |
+| DMZ -> FW (`ping`) | OK |
+| EXT -> FW (`ping`) | Bloqueado |
+| LAN -> DMZ (`ping`) | OK |
+| DMZ -> LAN (`ping`) | Bloqueado |
+| LAN -> EXT (`ping`) | OK |
+| EXT -> LAN (`ping`) | Bloqueado |
+| LAN -> DMZ (web) | OK |
+| LAN -> EXT (web) | OK |
+| EXT -> `10.10.10.30` (web) | Bloqueado |
+| EXT -> `203.0.113.10` (web) | OK |
+| LAN -> DMZ:22 | Bloqueado |
+| LAN -> EXT:22 | Bloqueado |
+| LAN -> DMZ:12345 (listener temporal) | Bloqueado |
+
 ## Ejercicios
 
 ### 1. Puesta en marcha sin control de accesos
 
-Todos los equipos tienen su configuración IP y `FW` tiene el encaminamiento activado, pero sin reglas de filtrado ni traducción.
+Sin reglas, el firewall encamina todo: la LAN, la DMZ y el host de Internet se comunican entre sí y la web funciona en las tres redes. El acceso a `http://203.0.113.10` falla porque todavía no hay DNAT y el firewall no ejecuta un servidor web. El puerto 22 falla porque no hay servicio SSH, no por el filtrado.
+
+Para comprobar el filtrado de puertos se levantó un listener temporal en `PC_DMZ`:
 
 ```bash
-# En FW
-sh ./fw-rules.sh
+# En PC_DMZ
+while true; do nc -l -p 12345 >/dev/null 2>&1; done &
+
+# En PC_LAN: funciona sin reglas
+nc -z -w 2 10.10.10.30 12345
 ```
-
-**VM**. Comprueba:
-
-- Interfaces y rutas en los PC y en `FW`: `ifconfig`, `route -n`.
-- Conectividad entre PC: `ping` y `traceroute -I`.
-- Acceso web desde la LAN: `wget http://servidor-web --connect-timeout=10` o `lynx http://servidor-web`.
-- Otros puertos TCP/UDP con `nc` (por ejemplo, `netcat -zv servidor 20-25`).
-- Tráfico con `tcpdump -i <interfaz>` o Wireshark.
 
 ### 2. Primer bloque de reglas
 
-Añade el contenido de `fw-ejerc2.txt` a `fw-rules.sh` en la posición indicada, recarga y explica **qué cambia** en el comportamiento del firewall. Compruébalo.
+`fw-ejerc2.txt` establece las políticas `INPUT`, `OUTPUT` y `FORWARD` a `DROP` y permite solo el tráfico local del firewall. El efecto es que **todo** deja de funcionar: los PC no se ven entre sí ni pueden hacer `ping` al firewall. El firewall tampoco puede iniciar un `ping` a los PC, porque las respuestas se descartan en `INPUT`.
 
 ### 3. Reglas de ping
 
-Añade `fw-ejerc3.txt` y analiza:
+Las dos primeras reglas de `fw-ejerc3.txt` permiten el `ping` de la LAN al firewall (`echo-request` en `INPUT` y `echo-reply` en `OUTPUT`); las otras dos hacen lo mismo para la DMZ. Para el `ping` **LAN -> DMZ** hay que modificar la cadena `FORWARD`:
 
-- Las dos primeras reglas permiten hacer `ping` al propio firewall por `eth1` desde la LAN.
-- ¿Qué hacen las otras dos?
-- ¿Qué cadena hay que modificar para permitir `ping` de la LAN a la DMZ? Modifícala y pruébala.
-- ¿Hace falta alguna regla más para el `ping`?
+```bash
+$IPTABLES -A FORWARD -i $LAN_IFACE -s $LAN_IP -o $DMZ_IFACE -d $DMZ_IP \
+          -p icmp --icmp-type echo-request -j ACCEPT
+$IPTABLES -A FORWARD -i $DMZ_IFACE -s $DMZ_IP -o $LAN_IFACE -d $LAN_IP \
+          -p icmp --icmp-type echo-reply -j ACCEPT
+```
+
+No hacen falta más reglas para el `ping` básico. `traceroute` sí necesitaría permitir los ICMP de error (`time-exceeded`, `destination-unreachable`).
 
 ### 4. Nuevo bloque de reglas
 
-Añade `fw-ejerc4.txt`, deduce su finalidad y verifica la respuesta.
+`fw-ejerc4.txt` permite el TCP 80/443 de la LAN al servidor de la DMZ y las respuestas. Su finalidad es habilitar **solo el servicio web**, no todo el tráfico entre redes. Tras aplicarlo, `LAN -> DMZ (web)` funciona y el resto sigue bloqueado.
 
 ### 5. NAT entre la LAN y la DMZ
 
-**VM**. Comprueba primero que las direcciones de la LAN son visibles en la DMZ (captura con `tcpdump`/Wireshark), aplica la traducción y constata que ya no lo son. Consulta la tabla NAT:
+Antes del NAT, la captura en `PC_DMZ` muestra el origen real `192.168.1.10`. Tras aplicar:
 
 ```bash
-iptables -t nat -L -n -v
+$IPTABLES -t nat -A POSTROUTING -s $LAN_IP -o $DMZ_IFACE \
+          -j SNAT --to-source $DMZ_IFACE_IP
 ```
+
+la misma conexión llega con origen `10.10.10.1`.
+
+| Captura | Origen visto en la DMZ |
+| --- | --- |
+| [Sin NAT](../../assets/capturas/lab-firewall/01-lan-dmz-sin-nat.pcap) | `192.168.1.10` |
+| [Con SNAT](../../assets/capturas/lab-firewall/02-lan-dmz-con-snat.pcap) | `10.10.10.1` |
 
 ### 6. Salida de la LAN a Internet
 
-Añade reglas para que los equipos de la LAN solo puedan hacer `ping` y acceder a servidores web de Internet, aplica la traducción de la dirección de origen y verifica las conexiones:
-
-```bash
-conntrack -L
-```
+Se añaden dos bloques: filtrado para permitir solo `ping` y TCP 80/443 desde la LAN, y `SNAT` hacia la interfaz de Internet. Resultado: la LAN navega y hace `ping`, pero no puede abrir SSH; desde Internet no se puede iniciar tráfico hacia la LAN. La captura en `PC_EXT` muestra el origen `203.0.113.10`.
 
 ### 7. Publicación del servidor web de la DMZ
 
-El servidor debe ser accesible como `http://203.0.113.10` mediante traducción de dirección y puerto. Añade las reglas de `fw-ejerc7.txt`, prueba desde el PC de la LAN externa y después añade el filtrado necesario.
-
-Un DNAT equivalente, a modo de ejemplo, sería:
+El DNAT de `fw-ejerc7.txt` traduce `203.0.113.10:80/443` a `10.10.10.30`. **Solo con DNAT no funciona**: los paquetes se traducen, pero la cadena `FORWARD` los descarta. Hay que añadir el filtrado:
 
 ```bash
-iptables -t nat -A PREROUTING -i eth0 -d 203.0.113.10 -p tcp --dport 80 \
-  -j DNAT --to-destination 10.10.10.30:80
+$IPTABLES -A FORWARD -i $INTERNET_IFACE -o $DMZ_IFACE -d $DMZ_WEB_IP \
+          -p tcp -m multiport --dport 80,443 -j ACCEPT
+$IPTABLES -A FORWARD -i $DMZ_IFACE -o $INTERNET_IFACE -s $DMZ_WEB_IP \
+          -p tcp -m multiport --sport 80,443 -j ACCEPT
 ```
 
-Sin una regla de `FORWARD` que permita el tráfico hacia la DMZ, el DNAT por sí solo no basta. Analiza con `tcpdump`/Wireshark las tramas de antes y después de añadir el filtrado.
+Con ambas cosas, `http://203.0.113.10` funciona. La captura muestra la conexión llegando a `10.10.10.30:80` desde `172.16.0.20`.
 
 ### 8. Bloquear el acceso directo a la IP privada
 
-El servidor de la DMZ debe ser público por `203.0.113.10`, pero **no** directamente por su dirección privada `10.10.10.30` desde Internet. Añade las reglas de `fw-ejerc8.txt` y vuelve a probar.
+`fw-ejerc8.txt` redirige a `127.0.0.1` el tráfico que llega por Internet con destino a la DMZ o a la LAN:
 
-!!! tip "Detalle de Netfilter"
-    En `FORWARD` el paquete ya ha pasado por el DNAT de `PREROUTING`, así que la dirección de destino es la privada tanto en el acceso legítimo como en el directo. Para distinguirlos se usa el estado de *conntrack*, por ejemplo `-m conntrack --ctstate DNAT`. El fichero del enunciado ya tiene en cuenta esta diferencia.
+```bash
+$IPTABLES -t nat -A PREROUTING -i $INTERNET_IFACE -d $DMZ_IP \
+          -j DNAT --to $LO_IFACE_IP
+$IPTABLES -t nat -A PREROUTING -i $INTERNET_IFACE -d $LAN_IP \
+          -j DNAT --to $LO_IFACE_IP
+```
+
+Así, `http://203.0.113.10` sigue funcionando, pero `http://10.10.10.30` desde Internet se bloquea. La LAN no se ve afectada porque la regla solo se aplica a `eth0`.
 
 ### 9. Registro de accesos no permitidos
 
-Añade reglas `LOG` con un prefijo descriptivo y un comentario. Para recibir los registros en `/var/log/messages` desde GNS3:
+Se añadieron reglas `LOG` con comentario y límite de tasa. Para recibir los registros en `/var/log/messages` desde GNS3:
 
 ```bash
 sudo sysctl -w net.netfilter.nf_log_all_netns=1
 ```
 
-Ejemplo de regla de registro:
+Ejemplo de regla:
 
 ```bash
-iptables -A FORWARD -j LOG --log-prefix "FW-DROP: " --log-level 4
+iptables -A FORWARD -m limit --limit 10/min --limit-burst 20 \
+  -m comment --comment "Registro FORWARD no permitido" \
+  -j LOG --log-prefix "FORWARD DROPPED: "
 ```
+
+Los descartes de `LAN -> EXT:22` y `EXT -> FW` aparecen en `/var/log/messages` con el prefijo correspondiente. El límite evita llenar el disco con un escaneo.
 
 ### 10. Opcional: bloquear patrones de ataque
 
-Propón reglas para descartar paquetes asociados a intentos de ataque (por ejemplo, tráfico inválido, escaneos o floods) y justifica cada una.
+Se descartan paquetes inválidos (`-m conntrack --ctstate INVALID`) y direcciones privadas que llegan por la interfaz de Internet o que cruzan zonas que no les corresponden. El tráfico legítimo sigue funcionando. No se ha hecho una prueba de suplantación con paquetes crudos: requiere construir tramas a medida y un destino que atraviese `FORWARD`.
+
+## Script y evidencias
+
+- [Script completo del firewall](../../assets/scripts/firewall/fw-rules.sh)
+- [Script original de partida](../../assets/scripts/firewall/fw-rules-base.sh)
+- [Matriz de pruebas](../../assets/scripts/firewall/matrix.sh) y [lanzador](../../assets/scripts/firewall/run-lab.sh)
+- [Tablas finales de iptables](../../assets/resultados/firewall/iptables-save.txt) y [tabla de conexiones](../../assets/resultados/firewall/conntrack.txt)
+- [Direcciones y rutas de los nodos](../../assets/resultados/firewall/topologia-nodos.txt)
+- [Matrices de todas las etapas](../../assets/resultados/firewall/01-sin-reglas.txt)
+- [Capturas de Wireshark](../../assets/capturas/lab-firewall/04-dnat-publico.pcap) y [logs de descartes](../../assets/capturas/lab-firewall/logs-drops.txt)
 
 ## Entrega
 
-- Soluciones documentadas de cada ejercicio, con pantallazos y capturas de Wireshark.
-- Análisis de los resultados obtenidos.
+- Soluciones documentadas de cada ejercicio, con capturas y análisis.
 - **Script completo** del firewall.
-- Tiempo dedicado a la actividad.
-
-!!! note "Estado en este repositorio"
-    Pendiente de ejecución en la VM. Cuando se complete, las capturas y los resultados se publicarán aquí y en [PDFs originales](../../recursos/pdfs.md).
+- Tiempo dedicado: **1 h 30 min**.
 
 ## Teoría relacionada
 

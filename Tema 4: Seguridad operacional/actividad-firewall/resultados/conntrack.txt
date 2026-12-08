@@ -1,0 +1,6 @@
+ipv4     2 tcp      6 115 TIME_WAIT src=192.168.1.10 dst=172.16.0.20 sport=55838 dport=80 src=172.16.0.20 dst=203.0.113.10 sport=80 dport=55838 [ASSURED] mark=0 zone=0 use=2
+ipv4     2 tcp      6 115 TIME_WAIT src=172.16.0.20 dst=203.0.113.10 sport=60546 dport=80 src=10.10.10.30 dst=172.16.0.20 sport=80 dport=60546 [ASSURED] mark=0 zone=0 use=2
+ipv4     2 tcp      6 2 TIME_WAIT src=192.168.1.10 dst=10.10.10.30 sport=39504 dport=80 src=10.10.10.30 dst=10.10.10.1 sport=80 dport=39504 [ASSURED] mark=0 zone=0 use=2
+ipv4     2 tcp      6 2 TIME_WAIT src=172.16.0.20 dst=203.0.113.10 sport=60442 dport=80 src=10.10.10.30 dst=172.16.0.20 sport=80 dport=60442 [ASSURED] mark=0 zone=0 use=2
+ipv4     2 tcp      6 2 TIME_WAIT src=192.168.1.10 dst=172.16.0.20 sport=55732 dport=80 src=172.16.0.20 dst=203.0.113.10 sport=80 dport=55732 [ASSURED] mark=0 zone=0 use=2
+ipv4     2 tcp      6 114 TIME_WAIT src=192.168.1.10 dst=10.10.10.30 sport=39606 dport=80 src=10.10.10.30 dst=10.10.10.1 sport=80 dport=39606 [ASSURED] mark=0 zone=0 use=2

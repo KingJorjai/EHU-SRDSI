@@ -6,6 +6,7 @@ En este repositorio están disponibles las transparencias de **4.1 Introducción
 
 [:material-file-pdf-box: Transparencias — Tema 4 (4.1 y 4.2) (PDF)](../assets/pdf/SRDSI_T4-1-2.pdf){ .md-button }
 [:material-file-pdf-box: Enunciado — Actividad firewall (PDF)](../assets/pdf/lab-firewall-actividad.pdf){ .md-button }
+[:material-file-pdf-box: Informe de la actividad firewall (PDF)](../assets/pdf/informe-firewall.pdf){ .md-button }
 
 ## Teoría
 
@@ -14,10 +15,10 @@ En este repositorio están disponibles las transparencias de **4.1 Introducción
 
 ## Actividades
 
-- [Actividad firewall con iptables](actividades/firewall.md): red con DMZ, políticas de filtrado, NAT y análisis del tráfico con GNS3 y Wireshark.
+- [Actividad firewall con iptables](actividades/firewall.md): red con DMZ, políticas de filtrado, NAT y análisis del tráfico con GNS3 y Wireshark. **Resuelta y verificada en la VM**.
 
 !!! note "Alcance del material"
     Las transparencias cubren **4.1 Introducción** y **4.2 Firewalls**. Los apartados **4.3 Servidores proxy**, **4.4 IDS/IPS**, **4.5 VPN** y **4.6 Gestión unificada** se consultan en el material oficial de eGela.
 
 !!! warning "La actividad necesita la VM"
-    La actividad se ejecuta sobre la VM Debian con GNS3, el contenedor `iptermlog.tar.gz` y el proyecto `srdsi-firewall`. Sin ese entorno no se pueden obtener capturas ni resultados reales; la página de la actividad marca cada paso como **VM**.
+    La actividad se ejecuta sobre la VM Debian con GNS3, el contenedor `iptermlog.tar.gz` y el proyecto `srdsi-firewall`. En este repositorio está resuelta con resultados reales; los pasos que requieren ese entorno están marcados como **VM**.

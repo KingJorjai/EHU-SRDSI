@@ -1,0 +1,37 @@
+=== ETAPA 6
+Chain FORWARD (policy DROP 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 ACCEPT     icmp --  eth1   eth2    192.168.1.0/24       10.10.10.0/24        icmptype 8
+    0     0 ACCEPT     icmp --  eth2   eth1    10.10.10.0/24        192.168.1.0/24       icmptype 0
+    0     0 ACCEPT     tcp  --  eth1   eth2    192.168.1.0/24       10.10.10.30          multiport dports 80,443
+    0     0 ACCEPT     tcp  --  eth2   eth1    10.10.10.30          192.168.1.0/24       multiport sports 80,443
+    0     0 ACCEPT     icmp --  eth1   eth0    192.168.1.0/24       0.0.0.0/0            icmptype 8
+    0     0 ACCEPT     icmp --  eth0   eth1    0.0.0.0/0            192.168.1.0/24       icmptype 0
+    0     0 ACCEPT     tcp  --  eth1   eth0    192.168.1.0/24       0.0.0.0/0            multiport dports 80,443
+    0     0 ACCEPT     tcp  --  eth0   eth1    0.0.0.0/0            192.168.1.0/24       multiport sports 80,443
+    0     0 LOG        all  --  *      *       0.0.0.0/0            0.0.0.0/0            LOG flags 0 level 4 prefix "FORWARD DROPPED:"
+--- NAT
+Chain POSTROUTING (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    1    60 SNAT       all  --  *      eth0    192.168.1.0/24       0.0.0.0/0            to:203.0.113.10
+    0     0 SNAT       all  --  *      eth2    192.168.1.0/24       0.0.0.0/0            to:10.10.10.1
+--- tcpdump PC_EXT (LAN oculta tras SNAT)
+14:39:52.403194 IP 203.0.113.10.55452 > 172.16.0.20.80: Flags [S], seq 4007264728, win 64240, options [mss 1460,sackOK,TS val 290506709 ecr 0,nop,wscale 7], length 0
+14:39:52.403202 IP 172.16.0.20.80 > 203.0.113.10.55452: Flags [S.], seq 3360246897, ack 4007264729, win 65160, options [mss 1460,sackOK,TS val 2066242329 ecr 290506709,nop,wscale 7], length 0
+14:39:52.403281 IP 203.0.113.10.55452 > 172.16.0.20.80: Flags [.], ack 1, win 502, options [nop,nop,TS val 290506709 ecr 2066242329], length 0
+14:39:52.404407 IP 203.0.113.10.55452 > 172.16.0.20.80: Flags [P.], seq 1:110, ack 1, win 502, options [nop,nop,TS val 290506710 ecr 2066242329], length 109: HTTP: GET / HTTP/1.1
+14:39:52.404418 IP 172.16.0.20.80 > 203.0.113.10.55452: Flags [.], ack 110, win 509, options [nop,nop,TS val 2066242330 ecr 290506710], length 0
+== etapa 6: salida LAN a Internet
+OK    LAN -> FW (ping)
+OK    DMZ -> FW (ping)
+FALLO EXT -> FW (ping)
+OK    LAN -> DMZ (ping)
+FALLO DMZ -> LAN (ping)
+OK    LAN -> EXT (ping)
+FALLO EXT -> LAN (ping)
+OK    LAN -> DMZ (web)
+OK    LAN -> EXT (web)
+FALLO EXT -> DMZ privada (web)
+FALLO EXT -> FW publica (web)
+FALLO LAN -> DMZ:22
+FALLO LAN -> EXT:22

@@ -40,7 +40,7 @@ Repo público de prácticas de **Seguridad, Rendimiento y Disponibilidad de Serv
   - `actividad-lynis/` — `Lynis-hardening-tool.pdf`.
 - `Tema 4: Seguridad operacional/`
   - `SRDSI_T4-1-2.pdf` — teoría 4.1 (introducción) y 4.2 (firewalls), image-based.
-  - `actividad-firewall/` — `lab_firewall.pdf` (iptables, GNS3, DMZ). Los artefactos de la VM (`SRDSI-Debian11-GNS3*.zip`, `iptermlog*.tar.gz`) **no se versionan**.
+  - `actividad-firewall/` — `lab_firewall.pdf` (iptables, GNS3, DMZ), `scripts/` (script final y lanzadores), `resultados/` (matrices, `iptables-save`, conntrack), `capturas/` (pcap y logs) e `informe/` (informe.md/pdf). Los artefactos de la VM (`SRDSI-Debian11-GNS3*.zip`, `iptermlog*.tar.gz`) **no se versionan**.
 - `docs/` — fuente MkDocs del sitio:
   - `guia/`, `tema1/{teoria,comandos,actividades,lab-pki}/`, `tema2/{teoria,comandos,actividades,lab-ssl}/`, `tema3/{teoria,actividades}/`, `tema4/{teoria,actividades}/`, `chuletas/`, `recursos/`.
   - T2-5 y MACsec: `docs/tema2/teoria/nivel-enlace.md` y `docs/tema2/actividades/macsec.md`.
@@ -195,14 +195,21 @@ OpenSSH y TLS/DTLS:
 
 - Teoría: `docs/tema4/teoria/{seguridad-operacional,firewalls}.md`; actividad: `docs/tema4/actividades/firewall.md`.
 - `SRDSI_T4-1-2.pdf` cubre 4.1 y 4.2 (31 diapositivas, image-based; OCR con `tesseract` en inglés). 4.3–4.6 no están.
-- La actividad de firewall necesita la VM Debian con GNS3, el contenedor `iptermlog.tar.gz` y el proyecto `srdsi-firewall`; **no se ha ejecutado** y no hay resultados propios.
-- Los ficheros `fw-rules.sh` y `fw-ejerc2..8.txt` viven en `/root` de la VM y no están en el repo.
+- Actividad de firewall **ejecutada** en la VM `SRDSI-Debian11-GNS3` (GNS3 2.2.27, Docker 20.10.11, iptables legacy). Resultados en `actividad-firewall/{resultados,capturas}` e informe en `actividad-firewall/informe/informe.pdf`.
+- El proyecto GNS3 se extrae de `~/Images-GNS3/srdsi-firewall.tar.gz` dentro de la VM; los nodos son contenedores Docker y se pueden controlar con `docker exec`.
 - `iptermlog.tar.gz` es un tar de imagen Docker (`iptermlog:latest`) sin gzip adicional; `docker load` lo acepta igual.
+- La imagen `iptermpluswebssh` arranca **Apache 2**, no `lighttpd`.
 - El PDF corta la condición 4 de la política general («No permitir a los servidores de la DMZ establecer conexiones…»).
+- Para registrar descartes: `sudo sysctl -w net.netfilter.nf_log_all_netns=1`; las entradas aparecen en `/var/log/messages` del nodo `FW`.
 
 ## Limitaciones y gotchas
 
 - La VM no siempre está accesible. No simules capturas ni conexiones: documenta el comando, marca **VM** y usa pruebas locales cuando sea posible.
+- La VM GNS3 se exportó en Windows y referencia `VirtualBox Host-Only Ethernet Adapter`; en este host la interfaz se llama `vboxnet0`. Si no arranca: `VBoxManage modifyvm "SRDSI-Debian11-GNS3" --nic2 hostonly --hostonlyadapter2 vboxnet0`.
+- El servidor GNS3 headless se arranca con una copia de `gns3_server.conf` con `auth = False` y `--daemon`; si el SSH se queda colgado, redirige stdout/stderr o usa `nohup`.
+- En los nodos Docker de GNS3, `/root` es un volumen: `docker cp archivo $C:/root/` devuelve 0 pero el fichero no aparece. Copia a `/tmp` y ejecuta desde allí.
+- `fw-rules.sh` vacía reglas pero **no restablece las políticas**; para repetir la etapa 1 tras una etapa con `DROP`, ejecuta antes `iptables -P INPUT ACCEPT; iptables -P FORWARD ACCEPT; iptables -P OUTPUT ACCEPT`.
+- El host no tiene `tcpdump`; las capturas se leen con `tshark` o dentro de los contenedores.
 - La VM2 (`SRDSI_Debian13_DNS`) se ha clonado de la VM1 y traía **las mismas MAC/IP**. Se han regenerado sus MAC, se le asignó `192.168.56.111` en host-only y se ha usado NAT port-forward `localhost:2222` para el primer arranque. No arranques las dos sin corregir eso.
 - `run-lab.sh`/`ws_shot.sh` dependen del alias SSH `SRDSI` y de `/media/sf_SRDSI` apuntando a la raíz del repo. Si cambia el layout, revisa ambos.
 - En la actividad MACsec, el PDF usa `enp0s3`/`ens33`, pero en este entorno `enp0s3` es NAT y no conecta las VM. Usa `enp0s9` (NAT Network `macsecnet`); si el EtherType `0x88e5` no pasara, cambia esa NIC a **Internal Network**.
