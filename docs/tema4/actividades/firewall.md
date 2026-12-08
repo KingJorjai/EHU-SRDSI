@@ -80,15 +80,15 @@ Matriz de conectividad con el script completo:
 
 ## Desarrollo gráfico
 
-Capturas tomadas de la pantalla de la VM (`SRDSI-Debian11-GNS3`) durante la ejecución.
+Capturas tomadas de la pantalla de la VM (`SRDSI-Debian11-GNS3`) durante la ejecución. Haz clic en cualquiera para ampliarla.
 
-![Topología en GNS3 con todos los nodos arrancados](../../assets/capturas/lab-firewall/pantallazos/01-topologia-gns3.png)
+![Topología del escenario en GNS3](../../assets/capturas/lab-firewall/pantallazos/01-topologia-gns3-crop.png)
 
-**Figura 1.** Proyecto `srdsi-firewall` abierto en GNS3 con el firewall, los PC, los encaminadores y los switches en verde.
+**Figura 1.** Topología del escenario en GNS3 con todos los nodos arrancados: firewall, PC, encaminadores y switches en verde.
 
 ![Reglas de filtrado del firewall](../../assets/capturas/lab-firewall/pantallazos/02-fw-filtrado.png)
 
-**Figura 2.** Cadenas `FORWARD` y `INPUT` del firewall con la política `DROP` y los contadores de las reglas.
+**Figura 2.** Cadenas `FORWARD`, `INPUT` y `OUTPUT` del firewall con la política `DROP` y los contadores de las reglas.
 
 ![Reglas NAT del firewall](../../assets/capturas/lab-firewall/pantallazos/03-fw-nat.png)
 
@@ -108,17 +108,21 @@ Capturas tomadas de la pantalla de la VM (`SRDSI-Debian11-GNS3`) durante la ejec
 
 ![Flujo HTTP completo en Wireshark](../../assets/capturas/lab-firewall/pantallazos/08-wireshark-http.png)
 
-**Figura 7.** *Seguir flujo TCP*: petición a `Host: 203.0.113.10`, respuesta `200 OK` de Apache y HTML con el nombre del grupo.
+**Figura 7.** *Seguir flujo TCP*: petición a `Host: 203.0.113.10`, respuesta `200 OK` de Apache y HTML con el nombre del grupo. La vista ASCII de Wireshark muestra las vocales acentuadas como puntos; el nombre completo se ve en la Figura 4.
 
 ![Registro de descartes](../../assets/capturas/lab-firewall/pantallazos/06-registro-descartes.png)
 
-**Figura 8.** `dmesg` del firewall con los descartes `INPUT DROPPED` y `FORWARD DROPPED`.
+**Figura 8.** `dmesg` del firewall con los descartes `INPUT DROPPED` y `FORWARD DROPPED`. Las mismas entradas se escriben en `/var/log/messages`.
+
+![Prueba de anti-spoofing con origen suplantado](../../assets/capturas/lab-firewall/pantallazos/09-anti-spoofing.png)
+
+**Figura 9.** Prueba con origen suplantado `192.168.1.10` hacia `8.8.8.8`: el firewall descarta los paquetes y los registra como `FORWARD DROPPED`.
 
 ## Ejercicios
 
 ### 1. Puesta en marcha sin control de accesos
 
-Sin reglas, el firewall encamina todo: la LAN, la DMZ y el host de Internet se comunican entre sí y la web funciona en las tres redes. El acceso a `http://203.0.113.10` falla porque todavía no hay DNAT y el firewall no ejecuta un servidor web. El puerto 22 falla porque no hay servicio SSH, no por el filtrado.
+Sin reglas, el firewall encamina todo: la LAN, la DMZ y el host de Internet se comunican entre sí y la web funciona en las tres redes. El acceso a `http://203.0.113.10` falla porque todavía no hay DNAT y el firewall no ejecuta un servidor web. Los puertos 22 fallan porque no hay servicio SSH, no por el filtrado.
 
 Para comprobar el filtrado de puertos se levantó un listener temporal en `PC_DMZ`:
 
@@ -213,11 +217,11 @@ iptables -A FORWARD -m limit --limit 10/min --limit-burst 20 \
   -j LOG --log-prefix "FORWARD DROPPED: "
 ```
 
-Los descartes de `LAN -> EXT:22` y `EXT -> FW` aparecen en `/var/log/messages` con el prefijo correspondiente. El límite evita llenar el disco con un escaneo.
+Los descartes de `LAN -> EXT:22` y `EXT -> FW` aparecen en `/var/log/messages` y en `dmesg` con el prefijo correspondiente. El límite evita llenar el disco con un escaneo.
 
 ### 10. Opcional: bloquear patrones de ataque
 
-Se descartan paquetes inválidos (`-m conntrack --ctstate INVALID`) y direcciones privadas que llegan por la interfaz de Internet o que cruzan zonas que no les corresponden. El tráfico legítimo sigue funcionando. No se ha hecho una prueba de suplantación con paquetes crudos: requiere construir tramas a medida y un destino que atraviese `FORWARD`.
+Se descartan paquetes inválidos (`-m conntrack --ctstate INVALID`) y direcciones privadas que llegan por la interfaz de Internet o que cruzan zonas que no les corresponden. Se colocan **después** de las reglas `LOG` para que sus descartes también queden registrados. El tráfico legítimo sigue funcionando. La prueba con un alias de origen `192.168.1.10` en `PC_EXT` y un `ping` a `8.8.8.8` confirma que los paquetes se descartan y se registran (Figura 9). No se ha usado tráfico crudo: la prueba se basa en un alias de la propia interfaz, suficiente para verificar la regla y el registro.
 
 ## Script y evidencias
 
@@ -226,7 +230,9 @@ Se descartan paquetes inválidos (`-m conntrack --ctstate INVALID`) y direccione
 - [Matriz de pruebas](../../assets/scripts/firewall/matrix.sh) y [lanzador](../../assets/scripts/firewall/run-lab.sh)
 - [Tablas finales de iptables](../../assets/resultados/firewall/iptables-save.txt) y [tabla de conexiones](../../assets/resultados/firewall/conntrack.txt)
 - [Direcciones y rutas de los nodos](../../assets/resultados/firewall/topologia-nodos.txt)
-- [Matrices de todas las etapas](../../assets/resultados/firewall/01-sin-reglas.txt)
+- [Prueba anti-spoofing](../../assets/resultados/firewall/13-anti-spoofing.txt)
+- [Entradas de /var/log/messages](../../assets/resultados/firewall/14-var-log-messages.txt)
+- [Matriz sin reglas (etapa 1)](../../assets/resultados/firewall/01-sin-reglas.txt) y [matriz final](../../assets/resultados/firewall/11-final.txt)
 - [Capturas de Wireshark](../../assets/capturas/lab-firewall/04-dnat-publico.pcap) y [logs de descartes](../../assets/capturas/lab-firewall/logs-drops.txt)
 
 ## Entrega

@@ -169,4 +169,13 @@ FALLO LAN -> EXT:22
 - `fw-rules.sh` no restablece las políticas; para repetir la etapa 1 hay que poner `ACCEPT` a mano.
 - El registro entre *namespaces* requiere `net.netfilter.nf_log_all_netns=1`.
 - La imagen arranca Apache, no `lighttpd`.
-- La prueba de *spoofing* con paquetes crudos queda pendiente; las reglas se verifican por su presencia y por la ausencia de impacto en el tráfico legítimo.
+- La prueba de *spoofing* con paquetes crudos no se ha realizado; sí se verificó con un alias de origen en `PC_EXT` que las reglas descartan y registran el tráfico.
+
+## Revisión de calidad (2026-12-08)
+
+- [x] Revisar informe y capturas; hallazgos y correcciones en `actividad-firewall/informe/revision-calidad.md`.
+- [x] Reordenar anti-*spoofing* después del `LOG` y verificar el registro con un alias de origen.
+- [x] Regenerar `iptables-save.txt` y `11-final.txt` con el script revisado.
+- [x] Recortar las figuras 2 y 4 para el PDF y la topología para el sitio.
+- [x] Verificar anexo contra script (108 reglas), matriz (13 filas) y enlaces.
+- [x] `mkdocs build --strict`, build offline y PDF de 13 páginas correctos.

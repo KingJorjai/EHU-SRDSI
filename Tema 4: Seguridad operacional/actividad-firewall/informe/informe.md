@@ -43,7 +43,7 @@ El escenario está formado por un **firewall de tres interfaces** (*triple-homed
 | `ISP` | `172.16.0.1/16` y `89.54.0.12/24` | Encaminador del proveedor. |
 | `INTERNET` | `89.54.0.1/24` y `203.0.113.1/24` | Encaminador de Internet. |
 
-La red local se conecta al firewall por `eth1`; la DMZ, por `eth2`; e Internet, por `eth0`. La única dirección pública de la LAN es la de `eth0` del firewall, `203.0.113.10`.
+La red local se conecta al firewall por `eth1`; la DMZ, por `eth2`; e Internet, por `eth0`. La única dirección pública de la organización es la de `eth0` del firewall, `203.0.113.10`.
 
 ![Topología del laboratorio](img/topologia.png){ width=100% }
 
@@ -70,11 +70,11 @@ El servidor GNS3 se arrancó sin autenticación para automatizar las pruebas:
 
 ```bash
 cp ~/.config/GNS3/2.2/gns3_server.conf /tmp/gns3.conf
-sed -i 's/^auth = True/auth = False/' /tmp/gns3.conf
+sed -i 's/auth = True/auth = False/' /tmp/gns3.conf
 ~/.local/bin/gns3server --config /tmp/gns3.conf --daemon
 ```
 
-El proyecto se abrió y se arrancaron los nodos con la API REST (`POST /v2/projects/{id}/open` y `POST .../nodes/{id}/start`). Los contenedores quedaron accesibles con `docker exec`.
+El proyecto se abrió y se arrancaron los nodos con la API REST (`POST /v2/projects/{id}/open` y `POST .../nodes/{id}/start`). Los contenedores quedaron accesibles con `docker exec`. Para las capturas de pantalla se abrió el mismo proyecto en la **GUI de GNS3** dentro de la VM y se arrancaron los nodos con **Control -> Start all**.
 
 # 3. Metodología
 
@@ -108,8 +108,9 @@ Resultados:
 | EXT -> DMZ por IP privada (web) | OK |
 | EXT -> `203.0.113.10` (web) | FALLO |
 | LAN -> DMZ:22 | FALLO |
+| LAN -> EXT:22 | FALLO |
 
-Todo el tráfico entre redes atraviesa el firewall sin restricciones. El acceso a `http://203.0.113.10` falla porque todavía **no hay DNAT** y el firewall no ejecuta un servidor web. El puerto 22 falla porque no hay servicio SSH, no por el filtrado.
+Todo el tráfico entre redes atraviesa el firewall sin restricciones. El acceso a `http://203.0.113.10` falla porque todavía **no hay DNAT** y el firewall no ejecuta un servidor web. Los puertos 22 fallan porque no hay servicio SSH, no por el filtrado.
 
 Para comprobar el filtrado de puertos se levantó un listener temporal en `PC_DMZ`:
 
@@ -143,7 +144,7 @@ El firewall pasa de encaminar todo a **descartar todo** lo que no sea tráfico l
 
 Esta última observación es importante: una política `DROP` en `INPUT` no solo bloquea el acceso *hacia* el firewall, también rompe las respuestas de las conexiones que inicia él.
 
-![Reglas de filtrado del firewall](../capturas/pantallazos/02-fw-filtrado.png){ width=100% }
+![Reglas de filtrado del firewall (cadena FORWARD)](../capturas/pantallazos/02-fw-filtrado-pdf.png){ width=100% }
 
 # 6. Ejercicio 3: ICMP
 
@@ -308,7 +309,7 @@ IP 10.10.10.30.80 > 172.16.0.20.35326: Flags [S.], ...
 
 El cliente de Internet se conecta a la dirección pública y el servidor recibe la conexión en su dirección privada. En esta etapa el acceso directo a `http://10.10.10.30` desde Internet **también funciona**, porque el filtrado 7c solo mira la dirección de destino y no distingue cómo se llegó a ella. Eso motiva el ejercicio 8.
 
-![Flujo HTTP completo en Wireshark](../capturas/pantallazos/08-wireshark-http.png){ width=100% }
+![Flujo HTTP completo en Wireshark](../capturas/pantallazos/08-wireshark-http.png){ width=90% }
 
 # 11. Ejercicio 8: bloquear el acceso directo a la IP privada
 
@@ -328,6 +329,8 @@ Cualquier paquete que llegue por Internet con destino a una dirección privada d
 | LAN -> DMZ (web) | OK |
 
 El acceso público sigue funcionando porque el DNAT de la regla 7 se aplica antes y es una regla terminante: el paquete deja de tener como destino `203.0.113.10`. El acceso directo a la IP privada sí coincide con la regla 8 y se desvía. La LAN no se ve afectada porque la regla solo se aplica a la interfaz `eth0` (Internet).
+
+En la vista ASCII de Wireshark (Figura 3) las vocales acentuadas aparecen como puntos; el nombre completo se ve en `../capturas/pantallazos/04-pruebas-web.png`.
 
 
 # 12. Ejercicio 9: registro de accesos no permitidos
@@ -349,7 +352,7 @@ En la VM se habilitó el registro entre *network namespaces*:
 sudo sysctl -w net.netfilter.nf_log_all_netns=1
 ```
 
-Se generaron accesos bloqueados: `LAN -> EXT:22` y `EXT -> FW` (`ping`). Los contadores de las reglas `LOG` aumentaron y `/var/log/messages` del firewall recogió las entradas:
+Se generaron accesos bloqueados: `LAN -> EXT:22` y `EXT -> FW` (`ping`). Los contadores de las reglas `LOG` aumentaron y tanto `/var/log/messages` como el anillo del kernel (`dmesg`) del firewall recogieron las entradas:
 
 ```text
 FORWARD DROPPED: IN=eth1 OUT=eth0 SRC=192.168.1.10 DST=172.16.0.20
@@ -373,7 +376,9 @@ $IPTABLES -A FORWARD -i $LAN_IFACE -s $DMZ_IP -j DROP
 $IPTABLES -A FORWARD -i $DMZ_IFACE -s $LAN_IP -j DROP
 ```
 
-Con ellas se bloquea el *spoofing* de direcciones internas desde Internet y el tráfico con origen de otra zona. La matriz final confirma que el tráfico legítimo sigue funcionando. No se ha realizado una prueba de suplantación con paquetes crudos: requiere construir tramas a medida y un destino que atraviese realmente `FORWARD`; las reglas están cargadas y sus contadores son cero en el tráfico normal.
+Con ellas se bloquea el *spoofing* de direcciones internas desde Internet y el tráfico con origen de otra zona. Se colocan **después** de las reglas `LOG` para que sus descartes también queden registrados. La matriz final confirma que el tráfico legítimo sigue funcionando. Se comprobó con un alias de origen `192.168.1.10` en `PC_EXT` y un `ping` a `8.8.8.8`: los paquetes se descartan y quedan registrados como `FORWARD DROPPED`, con los contadores de la regla `LOG` y de la regla `DROP` incrementados. No se ha usado tráfico crudo, pero la prueba confirma el filtrado y el registro.
+
+![Prueba de anti-spoofing con origen suplantado](../capturas/pantallazos/09-anti-spoofing-pdf.png){ width=100% }
 
 # 14. Script final
 
@@ -386,8 +391,8 @@ El script completo está en `scripts/fw-rules.sh` y se incluye en el anexo. Su o
 5. web LAN -> DMZ;
 6. web Internet -> DMZ (7c);
 7. salida de la LAN a Internet (6a);
-8. reglas anti-*spoofing*;
-9. registro;
+8. registro;
+9. reglas anti-*spoofing*, detrás del registro para que sus descartes también se registren;
 10. vaciado de `nat`, SNAT (5 y 6b), DNAT (7 y 8) y reglas auxiliares.
 
 La matriz final del script es:
@@ -514,13 +519,6 @@ $IPTABLES -A FORWARD -i $LAN_IFACE -s $LAN_IP -o $INTERNET_IFACE \
 $IPTABLES -A FORWARD -i $INTERNET_IFACE -d $LAN_IP -o $LAN_IFACE \
           -p tcp -m multiport --sport 80,443 -j ACCEPT
 
-# 10) anti-spoofing y paquetes invalidos
-$IPTABLES -A FORWARD -m conntrack --ctstate INVALID -j DROP
-$IPTABLES -A FORWARD -i $INTERNET_IFACE -s $LAN_IP  -j DROP
-$IPTABLES -A FORWARD -i $INTERNET_IFACE -s $DMZ_IP  -j DROP
-$IPTABLES -A FORWARD -i $LAN_IFACE -s $DMZ_IP       -j DROP
-$IPTABLES -A FORWARD -i $DMZ_IFACE -s $LAN_IP       -j DROP
-
 # 9) registro
 $IPTABLES -A INPUT -m limit --limit 10/min --limit-burst 20 \
           -m comment --comment "Registro INPUT no permitido" \
@@ -531,6 +529,13 @@ $IPTABLES -A OUTPUT -m limit --limit 10/min --limit-burst 20 \
 $IPTABLES -A FORWARD -m limit --limit 10/min --limit-burst 20 \
           -m comment --comment "Registro FORWARD no permitido" \
           -j LOG --log-prefix "FORWARD DROPPED: "
+
+# 10) anti-spoofing y paquetes invalidos (detras del LOG para registrarlos)
+$IPTABLES -A FORWARD -m conntrack --ctstate INVALID -j DROP
+$IPTABLES -A FORWARD -i $INTERNET_IFACE -s $LAN_IP  -j DROP
+$IPTABLES -A FORWARD -i $INTERNET_IFACE -s $DMZ_IP  -j DROP
+$IPTABLES -A FORWARD -i $LAN_IFACE -s $DMZ_IP       -j DROP
+$IPTABLES -A FORWARD -i $DMZ_IFACE -s $LAN_IP       -j DROP
 
 # NAT
 $IPTABLES -t nat -F
@@ -578,10 +583,10 @@ $IPTABLES -t nat -A POSTROUTING -o $DMZ_IFACE -d $DMZ_IP -j ACCEPT
 
 # Anexo B: evidencias
 
-- `capturas/01-lan-dmz-sin-nat.pcap`: acceso LAN -> DMZ antes del SNAT.
-- `capturas/02-lan-dmz-con-snat.pcap`: acceso LAN -> DMZ después del SNAT.
-- `capturas/03-lan-internet-snat.pcap`: salida de la LAN a Internet con SNAT.
-- `capturas/04-dnat-publico.pcap`: acceso desde Internet a `203.0.113.10` con DNAT.
-- `capturas/logs-drops.txt`: descartes registrados en el kernel.
-- `capturas/pantallazos/`: capturas de pantalla de GNS3, terminales y Wireshark.
-- `resultados/`: matrices de conectividad, `iptables-save`, tabla de conexiones y direcciones de los nodos.
+- `../capturas/01-lan-dmz-sin-nat.pcap`: acceso LAN -> DMZ antes del SNAT.
+- `../capturas/02-lan-dmz-con-snat.pcap`: acceso LAN -> DMZ después del SNAT.
+- `../capturas/03-lan-internet-snat.pcap`: salida de la LAN a Internet con SNAT.
+- `../capturas/04-dnat-publico.pcap`: acceso desde Internet a `203.0.113.10` con DNAT.
+- `../capturas/logs-drops.txt`: descartes registrados en el kernel.
+- `../capturas/pantallazos/`: capturas de pantalla de GNS3, terminales y Wireshark.
+- `../resultados/`: matrices de conectividad, `iptables-save`, tabla de conexiones, direcciones de los nodos, prueba anti-spoofing (`13-anti-spoofing.txt`) y entradas de `/var/log/messages` (`14-var-log-messages.txt`).

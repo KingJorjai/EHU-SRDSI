@@ -1,0 +1,16 @@
+=== Prueba anti-spoofing (origen 192.168.1.10 en PC_EXT)
+PING 8.8.8.8 (8.8.8.8) from 192.168.1.10 : 56(84) bytes of data.
+
+--- 8.8.8.8 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1024ms
+
+--- contadores
+    1    84 ACCEPT     icmp --  eth1   eth0    192.168.1.0/24       0.0.0.0/0            icmptype 8
+    1    84 ACCEPT     icmp --  eth0   eth1    0.0.0.0/0            192.168.1.0/24       icmptype 0
+    6   429 ACCEPT     tcp  --  eth1   eth0    192.168.1.0/24       0.0.0.0/0            multiport dports 80,443
+    4   701 ACCEPT     tcp  --  eth0   eth1    0.0.0.0/0            192.168.1.0/24       multiport sports 80,443
+   13   948 LOG        all  --  *      *       0.0.0.0/0            0.0.0.0/0            limit: avg 10/min burst 20 /* Registro FORWARD no permitido */ LOG flags 0 level 4 prefix "FORWARD DROPPED: "
+    6   504 DROP       all  --  eth0   *       192.168.1.0/24       0.0.0.0/0           
+--- dmesg
+[ 1974.729206] FORWARD DROPPED: IN=eth0 OUT=eth0 MAC=e6:09:97:34:a7:e9:72:66:e8:83:e2:24:08:00 SRC=192.168.1.10 DST=8.8.8.8 LEN=84 TOS=0x00 PREC=0x00 TTL=61 ID=14260 DF PROTO=ICMP TYPE=8 CODE=0 ID=640 SEQ=1 
+[ 1975.753918] FORWARD DROPPED: IN=eth0 OUT=eth0 MAC=e6:09:97:34:a7:e9:72:66:e8:83:e2:24:08:00 SRC=192.168.1.10 DST=8.8.8.8 LEN=84 TOS=0x00 PREC=0x00 TTL=61 ID=14490 DF PROTO=ICMP TYPE=8 CODE=0 ID=640 SEQ=2 

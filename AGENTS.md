@@ -200,7 +200,8 @@ OpenSSH y TLS/DTLS:
 - `iptermlog.tar.gz` es un tar de imagen Docker (`iptermlog:latest`) sin gzip adicional; `docker load` lo acepta igual.
 - La imagen `iptermpluswebssh` arranca **Apache 2**, no `lighttpd`.
 - El PDF corta la condición 4 de la política general («No permitir a los servidores de la DMZ establecer conexiones…»).
-- Para registrar descartes: `sudo sysctl -w net.netfilter.nf_log_all_netns=1`; las entradas aparecen en `/var/log/messages` del nodo `FW`.
+- Para registrar descartes: `sudo sysctl -w net.netfilter.nf_log_all_netns=1`; las entradas aparecen en `/var/log/messages` y en `dmesg` del nodo `FW`.
+- En `scripts/fw-rules.sh`, las reglas anti-*spoofing* van **después** del `LOG` para que sus descartes también se registren. La prueba con alias `192.168.1.10` está en `resultados/13-anti-spoofing.txt` y `capturas/pantallazos/09-anti-spoofing.png`.
 
 ## Limitaciones y gotchas
 

@@ -24,7 +24,7 @@ Abrir el proyecto desde la línea de comandos:
 
 Cerrar el aviso de actualización, maximizar la ventana y arrancar todos los nodos: `Ctrl+A` para seleccionarlos todos, clic derecho sobre uno y **Start**. Los nodos pasan a verde y `docker ps` muestra seis contenedores.
 
-Captura: `01-topologia-gns3.png`.
+Captura: `01-topologia-gns3.png` (completa) y `01-topologia-gns3-crop.png` (recorte usado en el sitio).
 
 ## Terminales
 
@@ -57,20 +57,38 @@ Capturas:
 - `04-pruebas-web.png`: ping, web LAN-DMZ, web pública y bloqueo de la IP privada.
 - `05-captura-snat.png`: `tcpdump` en `PC_DMZ` durante un acceso desde la LAN.
 - `06-registro-descartes.png`: `dmesg` con `INPUT DROPPED` y `FORWARD DROPPED`.
+- `09-anti-spoofing.png`: alias `192.168.1.10` en `PC_EXT`, `ping` a `8.8.8.8`, contadores y `dmesg`.
+
+## Anti-spoofing
+
+Prueba de la regla `-i eth0 -s 192.168.1.0/24 -j DROP` con un alias de origen en `PC_EXT`:
+
+```bash
+nodo.sh PC_EXT sh -c "ifconfig eth0:1 192.168.1.10 netmask 255.255.255.255 up"
+nodo.sh PC_EXT ping -c 2 -W 1 -I 192.168.1.10 8.8.8.8 || true
+nodo.sh FW iptables -L FORWARD -n -v | grep -E "eth0.*192.168.1.0/24|FORWARD DROPPED"
+nodo.sh FW sh -c 'dmesg | grep "SRC=192.168.1.10" | tail -2'
+nodo.sh PC_EXT sh -c "ifconfig eth0:1 down"
+```
+
+El tráfico se descarta y aparece como `FORWARD DROPPED`; los contadores de `LOG` y `DROP` aumentan.
 
 ## Wireshark
 
 Captura completa del acceso público (incluye la respuesta HTTP):
 
 ```bash
-nodo.sh PC_DMZ timeout 12 tcpdump -i eth0 -c 12 -s 0 -nn -w /tmp/dnat-full.pcap "tcp port 80" &
+/tmp/fwlab/nodo.sh PC_DMZ timeout 12 tcpdump -i eth0 -c 12 -s 0 -nn -w /tmp/dnat-full.pcap "tcp port 80" &
 sleep 2
-nodo.sh PC_EXT wget -q -O /dev/null http://203.0.113.10/
-sleep 8
-docker cp "$(docker ps -q --filter ...)" ...   # copiar el pcap
+/tmp/fwlab/nodo.sh PC_EXT wget -q -O /dev/null http://203.0.113.10/
+sleep 12
+C=$(for x in $(docker ps -q); do
+        [ "$(docker inspect -f '{{.Config.Hostname}}' "$x")" = PC_DMZ ] && echo "$x"
+    done)
+docker cp "$C:/tmp/dnat-full.pcap" /tmp/dnat-full.pcap
 ```
 
-Abrir el fichero y usar **Seguir -> Flujo TCP** (`Ctrl+Alt+Mayúsculas+T`):
+Abrir el fichero, seleccionar el paquete `HTTP/1.1 200 OK` y usar **Seguir -> Flujo TCP** (`Ctrl+Alt+Mayúsculas+T`):
 
 ```bash
 wireshark /tmp/dnat-full.pcap
@@ -78,8 +96,8 @@ wireshark /tmp/dnat-full.pcap
 
 Capturas:
 
-- `07-wireshark-dnat.png`: lista de paquetes `172.16.0.20 -> 10.10.10.30`.
-- `08-wireshark-http.png`: flujo HTTP con `Host: 203.0.113.10`, `200 OK` y el HTML con el nombre del grupo.
+- `07-wireshark-dnat.png`: lista de paquetes `172.16.0.20 -> 10.10.10.30` con el `200 OK` seleccionado.
+- `08-wireshark-http.png`: flujo HTTP con `Host: 203.0.113.10`, `200 OK` y el HTML con el nombre del grupo. La vista ASCII de Wireshark muestra las vocales acentuadas como puntos; la captura del terminal (`04-pruebas-web.png`) las muestra correctamente.
 
 ## Nota
 

@@ -90,13 +90,6 @@ $IPTABLES -A FORWARD -i $LAN_IFACE -s $LAN_IP -o $INTERNET_IFACE \
 $IPTABLES -A FORWARD -i $INTERNET_IFACE -d $LAN_IP -o $LAN_IFACE \
           -p tcp -m multiport --sport 80,443 -j ACCEPT
 
-# 10) Paquetes inválidos y direcciones privadas por la interfaz de Internet
-$IPTABLES -A FORWARD -m conntrack --ctstate INVALID -j DROP
-$IPTABLES -A FORWARD -i $INTERNET_IFACE -s $LAN_IP  -j DROP
-$IPTABLES -A FORWARD -i $INTERNET_IFACE -s $DMZ_IP  -j DROP
-$IPTABLES -A FORWARD -i $LAN_IFACE -s $DMZ_IP       -j DROP
-$IPTABLES -A FORWARD -i $DMZ_IFACE -s $LAN_IP       -j DROP
-
 # 9) Registro de accesos no permitidos
 $IPTABLES -A INPUT -m limit --limit 10/min --limit-burst 20 \
           -m comment --comment "Registro INPUT no permitido" \
@@ -107,6 +100,14 @@ $IPTABLES -A OUTPUT -m limit --limit 10/min --limit-burst 20 \
 $IPTABLES -A FORWARD -m limit --limit 10/min --limit-burst 20 \
           -m comment --comment "Registro FORWARD no permitido" \
           -j LOG --log-prefix "FORWARD DROPPED: "
+
+# 10) Paquetes inválidos y direcciones privadas por la interfaz de Internet.
+# Van detrás del LOG para que sus descartes también queden registrados.
+$IPTABLES -A FORWARD -m conntrack --ctstate INVALID -j DROP
+$IPTABLES -A FORWARD -i $INTERNET_IFACE -s $LAN_IP  -j DROP
+$IPTABLES -A FORWARD -i $INTERNET_IFACE -s $DMZ_IP  -j DROP
+$IPTABLES -A FORWARD -i $LAN_IFACE -s $DMZ_IP       -j DROP
+$IPTABLES -A FORWARD -i $DMZ_IFACE -s $LAN_IP       -j DROP
 
 # ------------------------------------------------------------------ NAT
 $IPTABLES -t nat -F
