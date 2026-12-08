@@ -7,4 +7,4 @@ c=$(for x in $(docker ps -q); do
         [ "$(docker inspect -f '{{.Config.Hostname}}' "$x")" = "$n" ] && echo "$x"
     done)
 [ -n "$c" ] || { echo "nodo $n no encontrado" >&2; exit 1; }
-exec docker exec "$c" "$@"
+exec docker exec -i "$c" "$@"

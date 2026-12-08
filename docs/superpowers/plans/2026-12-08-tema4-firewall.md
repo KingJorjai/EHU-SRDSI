@@ -19,7 +19,7 @@ Tema 4: Seguridad operacional/
     lab_firewall.pdf
     scripts/{fw-rules.sh,fw-rules-base.sh,nodo.sh,matrix.sh,run-lab.sh}
     resultados/{01..12-*.txt,iptables-save.txt,conntrack.txt,topologia-nodos.txt}
-    capturas/{01..04-*.pcap,*.txt,logs-drops.txt}
+    capturas/{01..04-*.pcap,*.txt,logs-drops.txt,guion-capturas.md,pantallazos/*.png}
     informe/{informe.md,informe.pdf,Makefile,iflatex/,img/topologia.{tex,png}}
 docs/tema4/
   index.md
@@ -96,6 +96,8 @@ La VM (`SRDSI-Debian11-GNS3/`, `.vdi`), el ZIP y `iptermlog.tar.gz` quedan fuera
 - [x] `04-dnat-publico.pcap`: `203.0.113.10:80 -> 10.10.10.30:80`.
 - [x] `conntrack.txt` con las traducciones y `iptables-save.txt` con las tablas finales.
 - [x] Listener en el puerto 12345: permitido sin reglas, bloqueado con el script final.
+- [x] Capturas de pantalla de la VM (`pantallazos/`): topología en GNS3, filtrado, NAT, pruebas web, `tcpdump`, Wireshark y logs.
+- [x] `guion-capturas.md` con el procedimiento (VirtualBox GUI, GNS3, terminales y Wireshark).
 
 **Aceptación:** los `.pcap` se abren con `tshark`/Wireshark y las trazas coinciden con las tablas.
 

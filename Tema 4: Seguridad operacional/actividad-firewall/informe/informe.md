@@ -143,6 +143,8 @@ El firewall pasa de encaminar todo a **descartar todo** lo que no sea tráfico l
 
 Esta última observación es importante: una política `DROP` en `INPUT` no solo bloquea el acceso *hacia* el firewall, también rompe las respuestas de las conexiones que inicia él.
 
+![Reglas de filtrado del firewall](../capturas/pantallazos/02-fw-filtrado.png){ width=100% }
+
 # 6. Ejercicio 3: ICMP
 
 Se añadió `fw-ejerc3.txt`. Contiene cuatro reglas:
@@ -223,6 +225,7 @@ Chain POSTROUTING (policy ACCEPT)
 ```
 
 La LAN sigue accediendo al servicio, pero el servidor de la DMZ ya no ve sus direcciones privadas.
+
 
 # 9. Ejercicio 6: salida de la LAN a Internet
 
@@ -305,6 +308,8 @@ IP 10.10.10.30.80 > 172.16.0.20.35326: Flags [S.], ...
 
 El cliente de Internet se conecta a la dirección pública y el servidor recibe la conexión en su dirección privada. En esta etapa el acceso directo a `http://10.10.10.30` desde Internet **también funciona**, porque el filtrado 7c solo mira la dirección de destino y no distingue cómo se llegó a ella. Eso motiva el ejercicio 8.
 
+![Flujo HTTP completo en Wireshark](../capturas/pantallazos/08-wireshark-http.png){ width=100% }
+
 # 11. Ejercicio 8: bloquear el acceso directo a la IP privada
 
 Se añadieron las reglas de `fw-ejerc8.txt`:
@@ -323,6 +328,7 @@ Cualquier paquete que llegue por Internet con destino a una dirección privada d
 | LAN -> DMZ (web) | OK |
 
 El acceso público sigue funcionando porque el DNAT de la regla 7 se aplica antes y es una regla terminante: el paquete deja de tener como destino `203.0.113.10`. El acceso directo a la IP privada sí coincide con la regla 8 y se desvía. La LAN no se ve afectada porque la regla solo se aplica a la interfaz `eth0` (Internet).
+
 
 # 12. Ejercicio 9: registro de accesos no permitidos
 
@@ -353,6 +359,7 @@ INPUT DROPPED:   IN=eth0 OUT= SRC=172.16.0.20 DST=203.0.113.10
 ```
 
 El límite evita que un ataque de fuerza bruta o un escaneo llene el disco de registros.
+
 
 # 13. Ejercicio 10 (opcional): endurecimiento
 
@@ -417,7 +424,8 @@ FALLO LAN -> EXT:22
 | Ejercicios 1-4 (filtrado y ICMP) | 20 min |
 | Ejercicios 5-8 (NAT y DNAT) | 30 min |
 | Ejercicios 9-10 y capturas | 15 min |
-| **Total** | **1 h 30 min** |
+| Capturas de pantalla y Wireshark | 15 min |
+| **Total** | **1 h 45 min** |
 
 # Anexo A: script completo
 
@@ -575,4 +583,5 @@ $IPTABLES -t nat -A POSTROUTING -o $DMZ_IFACE -d $DMZ_IP -j ACCEPT
 - `capturas/03-lan-internet-snat.pcap`: salida de la LAN a Internet con SNAT.
 - `capturas/04-dnat-publico.pcap`: acceso desde Internet a `203.0.113.10` con DNAT.
 - `capturas/logs-drops.txt`: descartes registrados en el kernel.
+- `capturas/pantallazos/`: capturas de pantalla de GNS3, terminales y Wireshark.
 - `resultados/`: matrices de conectividad, `iptables-save`, tabla de conexiones y direcciones de los nodos.

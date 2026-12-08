@@ -78,6 +78,42 @@ Matriz de conectividad con el script completo:
 | LAN -> EXT:22 | Bloqueado |
 | LAN -> DMZ:12345 (listener temporal) | Bloqueado |
 
+## Desarrollo gráfico
+
+Capturas tomadas de la pantalla de la VM (`SRDSI-Debian11-GNS3`) durante la ejecución.
+
+![Topología en GNS3 con todos los nodos arrancados](../../assets/capturas/lab-firewall/pantallazos/01-topologia-gns3.png)
+
+**Figura 1.** Proyecto `srdsi-firewall` abierto en GNS3 con el firewall, los PC, los encaminadores y los switches en verde.
+
+![Reglas de filtrado del firewall](../../assets/capturas/lab-firewall/pantallazos/02-fw-filtrado.png)
+
+**Figura 2.** Cadenas `FORWARD` y `INPUT` del firewall con la política `DROP` y los contadores de las reglas.
+
+![Reglas NAT del firewall](../../assets/capturas/lab-firewall/pantallazos/03-fw-nat.png)
+
+**Figura 3.** Tablas `nat`: DNAT del servidor web, bloqueo de direcciones privadas y SNAT de la LAN.
+
+![Pruebas web desde la LAN y desde Internet](../../assets/capturas/lab-firewall/pantallazos/04-pruebas-web.png)
+
+**Figura 4.** `ping` y acceso web de la LAN a la DMZ, acceso público desde Internet y bloqueo del acceso directo a `10.10.10.30`.
+
+![Captura de tráfico con SNAT](../../assets/capturas/lab-firewall/pantallazos/05-captura-snat.png)
+
+**Figura 5.** `tcpdump` en `PC_DMZ`: la conexión de la LAN llega con origen `10.10.10.1` por el SNAT.
+
+![Vista de Wireshark del DNAT](../../assets/capturas/lab-firewall/pantallazos/07-wireshark-dnat.png)
+
+**Figura 6.** Wireshark sobre la captura del acceso público: `172.16.0.20` se conecta a `10.10.10.30:80` tras el DNAT.
+
+![Flujo HTTP completo en Wireshark](../../assets/capturas/lab-firewall/pantallazos/08-wireshark-http.png)
+
+**Figura 7.** *Seguir flujo TCP*: petición a `Host: 203.0.113.10`, respuesta `200 OK` de Apache y HTML con el nombre del grupo.
+
+![Registro de descartes](../../assets/capturas/lab-firewall/pantallazos/06-registro-descartes.png)
+
+**Figura 8.** `dmesg` del firewall con los descartes `INPUT DROPPED` y `FORWARD DROPPED`.
+
 ## Ejercicios
 
 ### 1. Puesta en marcha sin control de accesos
@@ -197,7 +233,7 @@ Se descartan paquetes inválidos (`-m conntrack --ctstate INVALID`) y direccione
 
 - Soluciones documentadas de cada ejercicio, con capturas y análisis.
 - **Script completo** del firewall.
-- Tiempo dedicado: **1 h 30 min**.
+- Tiempo dedicado: **1 h 45 min**.
 
 ## Teoría relacionada
 

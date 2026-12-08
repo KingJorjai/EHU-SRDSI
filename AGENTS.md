@@ -40,7 +40,7 @@ Repo público de prácticas de **Seguridad, Rendimiento y Disponibilidad de Serv
   - `actividad-lynis/` — `Lynis-hardening-tool.pdf`.
 - `Tema 4: Seguridad operacional/`
   - `SRDSI_T4-1-2.pdf` — teoría 4.1 (introducción) y 4.2 (firewalls), image-based.
-  - `actividad-firewall/` — `lab_firewall.pdf` (iptables, GNS3, DMZ), `scripts/` (script final y lanzadores), `resultados/` (matrices, `iptables-save`, conntrack), `capturas/` (pcap y logs) e `informe/` (informe.md/pdf). Los artefactos de la VM (`SRDSI-Debian11-GNS3*.zip`, `iptermlog*.tar.gz`) **no se versionan**.
+  - `actividad-firewall/` — `lab_firewall.pdf` (iptables, GNS3, DMZ), `scripts/` (script final y lanzadores), `resultados/` (matrices, `iptables-save`, conntrack), `capturas/` (pcap, logs, `pantallazos/` y `guion-capturas.md`) e `informe/` (informe.md/pdf). Los artefactos de la VM (`SRDSI-Debian11-GNS3*.zip`, `iptermlog*.tar.gz`) **no se versionan**.
 - `docs/` — fuente MkDocs del sitio:
   - `guia/`, `tema1/{teoria,comandos,actividades,lab-pki}/`, `tema2/{teoria,comandos,actividades,lab-ssl}/`, `tema3/{teoria,actividades}/`, `tema4/{teoria,actividades}/`, `chuletas/`, `recursos/`.
   - T2-5 y MACsec: `docs/tema2/teoria/nivel-enlace.md` y `docs/tema2/actividades/macsec.md`.
@@ -210,6 +210,7 @@ OpenSSH y TLS/DTLS:
 - En los nodos Docker de GNS3, `/root` es un volumen: `docker cp archivo $C:/root/` devuelve 0 pero el fichero no aparece. Copia a `/tmp` y ejecuta desde allí.
 - `fw-rules.sh` vacía reglas pero **no restablece las políticas**; para repetir la etapa 1 tras una etapa con `DROP`, ejecuta antes `iptables -P INPUT ACCEPT; iptables -P FORWARD ACCEPT; iptables -P OUTPUT ACCEPT`.
 - El host no tiene `tcpdump`; las capturas se leen con `tshark` o dentro de los contenedores.
+- Las capturas de pantalla se toman con `VBoxManage controlvm ... screenshotpng`; el salvapantallas (`xscreensaver`) debe desactivarse antes y `xdotool`/`wmctrl` se instalan con `apt-get`.
 - La VM2 (`SRDSI_Debian13_DNS`) se ha clonado de la VM1 y traía **las mismas MAC/IP**. Se han regenerado sus MAC, se le asignó `192.168.56.111` en host-only y se ha usado NAT port-forward `localhost:2222` para el primer arranque. No arranques las dos sin corregir eso.
 - `run-lab.sh`/`ws_shot.sh` dependen del alias SSH `SRDSI` y de `/media/sf_SRDSI` apuntando a la raíz del repo. Si cambia el layout, revisa ambos.
 - En la actividad MACsec, el PDF usa `enp0s3`/`ens33`, pero en este entorno `enp0s3` es NAT y no conecta las VM. Usa `enp0s9` (NAT Network `macsecnet`); si el EtherType `0x88e5` no pasara, cambia esa NIC a **Internal Network**.
