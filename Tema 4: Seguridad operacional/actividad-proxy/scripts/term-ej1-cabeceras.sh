@@ -4,8 +4,6 @@ NODO=/tmp/proxy-lab/scripts/nodo.sh
 clear
 echo '### s_backend-1: cabeceras de la peticion reenviada por el proxy'
 echo
-"$NODO" s_backend-1 tshark -r /tmp/ej1.pcap -Y http.request -T fields \
-    -e http.host -e http.x_forwarded_for \
-    -e http.x_forwarded_host -e http.x_forwarded_server \
-    -E header=y -E separator=' | '
+"$NODO" s_backend-1 tshark -r /tmp/ej1-off.pcap -Y http.request -T fields \
+    -e http.request.line 2>/dev/null | sed 's/\\r\\n/\n/g' | sed -n '1,16p'
 sleep 30

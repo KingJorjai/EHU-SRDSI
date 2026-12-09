@@ -1,0 +1,12 @@
+--- peticion 1 ---
+User-Agent: curl/7.38.0
+Host: frontend.srdsi.lab
+Accept: */*
+--- peticion 2 ---
+Host: frontend.srdsi.lab
+User-Agent: curl/7.38.0
+Accept: */*
+X-Forwarded-For: 192.0.1.125
+X-Forwarded-Host: frontend.srdsi.lab
+X-Forwarded-Server: frontend.srdsi.lab
+Connection: Keep-Alive

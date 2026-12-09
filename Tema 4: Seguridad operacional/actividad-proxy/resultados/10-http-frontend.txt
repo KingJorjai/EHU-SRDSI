@@ -1,0 +1,10 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+HTTP/1.1 301 Moved Permanently
+Date: Wed, 09 Dec 2026 12:52:15 GMT
+Server: Apache/2.4.10 (Debian)
+Location: https://frontend.srdsi.lab/
+Content-Length: 319
+Content-Type: text/html; charset=iso-8859-1
+

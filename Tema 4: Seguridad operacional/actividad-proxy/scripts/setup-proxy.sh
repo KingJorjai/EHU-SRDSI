@@ -11,7 +11,7 @@ add_lines() {
     node=$1; file=$2; frag=$3
     while IFS= read -r line; do
         [ -n "$line" ] || continue
-        "$NODO" "$node" sh -c "grep -qxF '$line' '$file' || echo '$line' >> '$file'"
+        "$NODO" "$node" sh -c "grep -qxF '$line' '$file' || echo '$line' >> '$file'" < /dev/null
     done < "$frag"
 }
 
@@ -42,9 +42,12 @@ for site in $SITES; do
     "$NODO" proxyweb a2ensite -q "$site"
 done
 
+# Los nombres propios del proxy (frontend, balanceo, www) se resuelven en su
+# /etc/hosts; los clientes reciben los suyos al aplicar el ejercicio 3.
+add_lines proxyweb /etc/hosts "$CFG/proxyweb/hosts.extra"
+
 if [ "$MODE" = "ej3" ] || [ "$MODE" = "todo" ]; then
     add_lines proxyweb /etc/apache2/ports.conf "$CFG/proxyweb/ports.conf.extra"
-    add_lines proxyweb /etc/hosts "$CFG/proxyweb/hosts.extra"
     add_lines cliente1 /etc/hosts "$CFG/clientes/hosts.extra"
     add_lines cliente2 /etc/hosts "$CFG/clientes/hosts.extra"
     "$NODO" proxyweb sh -c 'mkdir -p /var/www/sitio-8080 && cat > /var/www/sitio-8080/index.html' <<'HTML'
