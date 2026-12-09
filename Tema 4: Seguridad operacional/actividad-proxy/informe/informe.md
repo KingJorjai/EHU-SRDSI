@@ -171,16 +171,20 @@ El certificado del laboratorio es `CN=frontend.srdsi.lab`, emitido por
 
 ## 5.2. Reparto observado
 
-Doce peticiones desde `cliente1` se reparten entre los tres backends:
+En una tanda de 12 peticiones desde `cliente1`, 11 obtuvieron respuesta y se
+repartieron entre los tres backends (5/3/3); una conexión no obtuvo respuesta.
+En la tanda de 24 de `../resultados/20-reparto.txt` respondieron 22 (2 sin
+respuesta). El balanceador no reintenta esas conexiones fallidas, y el reparto
+cambia entre tandas:
 
 ![Reparto entre backends](../capturas/pantallazos/05-reparto.png)
 
 **Figura 5.** Reparto real de 12 peticiones entre los tres servidores.
 
 El reparto **no es proporcional** al `loadfactor`: con `bybusyness` Apache
-elige por carga instantánea y, con peticiones rápidas, tiende a agrupar. En
-esta versión (2.4.10) `lbmethod=byrequests` no está disponible, así que se
-mantiene `bybusyness` como pide el enunciado.
+elige por carga instantánea y, con peticiones rápidas, tiende a agrupar. El
+módulo `lbmethod_byrequests` existe en esta versión pero **no está habilitado**
+(solo se habilita `bybusyness`, como pide el enunciado).
 
 ## 5.3. Gestor de balanceo
 
@@ -196,15 +200,19 @@ El acceso está restringido a la red de `cliente1`: `200` desde `cliente1` y
 ## 5.4. Caída y recuperación de un backend
 
 Al detener Apache en `s_backend-1`, el puerto 80 se cierra y el balanceador
-**redirige las peticiones a los otros dos**; no se observa un 503 mientras
-quede algún miembro disponible:
+**redirige las peticiones a los otros dos**. En la tanda registrada en
+`../resultados/23-backend-caido.txt`, la primera petición no obtuvo respuesta y
+las demás fueron a `TWO` y `THREE`; no se observa un 503 mientras quede algún
+miembro disponible:
 
 ![Backend caído](../capturas/pantallazos/07-caido.png)
 
 **Figura 7.** `s_backend-1` detenido; las peticiones siguen en `TWO` y `THREE`.
 
-El gestor marca el miembro como `Init Err` y, tras reiniciar el servicio y
-esperar el `retry` (60 s), vuelve a `Ok` y recibe tráfico de nuevo:
+El gestor marca el miembro como `Init Err` y, tras reiniciar el servicio,
+vuelve a `Ok` y recibe tráfico (`../resultados/25-gestor-recuperado.txt`). No se
+ha medido el instante exacto de la recuperación; el `retry` por defecto es de
+60 s:
 
 ![Gestor con un miembro caído](../capturas/pantallazos/08-gestor-caido.png)
 
@@ -270,8 +278,8 @@ desde `cliente1` el acceso directo al origen falla:
   filtra por nombre, puede devolver 404.
 - **`bybusyness` no reparte proporcionalmente** y puede dejar un miembro con
   `Busy` atascado fuera de rotación aunque el gestor lo muestre `Ok`.
-- **`lbmethod=byrequests` no existe en Apache 2.4.10**; el intento de usarlo
-  rompe `configtest`.
+- **`lbmethod_byrequests` no está habilitado** (solo `bybusyness`); activarlo
+  exige `a2enmod lbmethod_byrequests` y reiniciar Apache.
 - **Sin captura dentro de los contenedores**: no hay `dumpcap`/`tcpdump`; se usa
   la captura de enlace de GNS3 y `tshark` en el anfitrión.
 - **Resolución de nombres**: los clientes solo conocen `frontend` y `balanceo`;
@@ -298,12 +306,12 @@ Tiempo efectivo medido por fase (`horas.txt`, marcas `date -Iseconds`):
 
 | Fase | Tiempo |
 | --- | --- |
-| Teoría 4.3 y publicación | 2 min |
-| Infraestructura y puesta en marcha | 14 min |
-| Ejercicio 1 (proxy, cabeceras, TLS) | 12 min |
-| Ejercicio 2 (balanceo y gestor) | 24 min |
-| Ejercicio 3 (enmascarado) | 3 min |
-| **Total efectivo** | **55 min** |
+| Teoría 4.3 y publicación | 2,1 min |
+| Infraestructura y puesta en marcha | 13,6 min |
+| Ejercicio 1 (proxy, cabeceras, TLS) | 12,4 min |
+| Ejercicio 2 (balanceo y gestor) | 24,4 min |
+| Ejercicio 3 (enmascarado) | 2,5 min |
+| **Total efectivo** | **55,0 min** |
 
 # Anexo A: configuraciones
 
@@ -322,5 +330,6 @@ Tiempo efectivo medido por fase (`horas.txt`, marcas `date -Iseconds`):
 - `../resultados/10-cabeceras-off.txt` y `11-cabeceras-on.txt`.
 - `../resultados/20-reparto.txt` y `21-gestor.txt`.
 - `../resultados/23-backend-caido.txt` y `24-gestor-caido.txt`.
+- `../resultados/25-gestor-recuperado.txt` y `26-recuperado.txt`.
 - `../resultados/30-pruebas.txt` y `31-idempotencia.txt`.
 - `../scripts/`: `setup-proxy.sh`, `nodo.sh`, `capturar-gns3.py` y el arnés de capturas.

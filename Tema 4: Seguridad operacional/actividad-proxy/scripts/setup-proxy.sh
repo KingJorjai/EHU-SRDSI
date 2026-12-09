@@ -24,7 +24,7 @@ install_site() {
 case "$MODE" in
     ej1)  MODS="proxy proxy_http ssl socache_shmcb"; SITES="frontend" ;;
     ej2)  MODS="proxy proxy_http proxy_balancer lbmethod_bybusyness"; SITES="balanceo" ;;
-    ej3)  MODS=""; SITES="servicio sitio-8080" ;;
+    ej3)  MODS="proxy proxy_http"; SITES="servicio sitio-8080" ;;
     todo) MODS="proxy proxy_http proxy_balancer lbmethod_bybusyness ssl socache_shmcb"
           SITES="frontend balanceo servicio sitio-8080" ;;
     *)    echo "uso: $0 [ej1|ej2|ej3|todo]" >&2; exit 2 ;;

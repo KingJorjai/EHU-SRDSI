@@ -42,7 +42,7 @@ Repo público de prácticas de **Seguridad, Rendimiento y Disponibilidad de Serv
   - `SRDSI_T4-1-2.pdf` — teoría 4.1 (introducción) y 4.2 (firewalls), image-based.
   - `SRDSI_T4-3.pdf` — teoría 4.3 (servidores proxy), image-based (16 páginas; diapositivas 53–63).
   - `actividad-firewall/` — `lab_firewall.pdf` (iptables, GNS3, DMZ), `scripts/` (script final y lanzadores), `resultados/` (matrices, `iptables-save`, conntrack), `capturas/` (pcap, logs, `pantallazos/` y `guion-capturas.md`) e `informe/` (informe.md/pdf). Los artefactos de la VM (`SRDSI-Debian11-GNS3*.zip`, `iptermlog*.tar.gz`) **no se versionan**.
-  - `actividad-proxy/` — `Lab_proxy.pdf`, `infra/proxy-web-apache.tar.gz` (proyecto GNS3 **versionado y sin modificar**), `configs/` (vhosts, `ports.conf.extra`, `hosts.extra`), `scripts/` (`setup-proxy.sh`, `nodo.sh`, `capturar-gns3.py` y arnés de capturas), `capturas/`, `resultados/` e `informe/`.
+  - `actividad-proxy/` — `Lab_proxy.pdf`, `infra/proxy-web-apache.tar.gz` (proyecto GNS3 **versionado y sin modificar**), `configs/` (vhosts, `ports.conf.extra`, `hosts.extra`), `scripts/` (`setup-proxy.sh`, `nodo.sh`, `sincronizar.sh`, `capturar-gns3.py` y arnés de capturas), `capturas/`, `resultados/`, `horas.txt` e `informe/` (con `revision-calidad.md`).
 - `docs/` — fuente MkDocs del sitio:
   - `guia/`, `tema1/{teoria,comandos,actividades,lab-pki}/`, `tema2/{teoria,comandos,actividades,lab-ssl}/`, `tema3/{teoria,actividades}/`, `tema4/{teoria,actividades}/`, `chuletas/`, `recursos/`.
   - T2-5 y MACsec: `docs/tema2/teoria/nivel-enlace.md` y `docs/tema2/actividades/macsec.md`.
@@ -210,14 +210,14 @@ OpenSSH y TLS/DTLS:
 
 - Topología: `FW` (`10.1.1.1`, `10.0.0.1`, `203.0.113.24`), `proxyweb` `10.0.0.100`, backends `10.1.1.101-103`, clientes `192.0.1.125` y `192.0.2.125`.
 - Configuración en `actividad-proxy/configs/`; se aplica con `scripts/setup-proxy.sh [ej1|ej2|ej3|todo]` (copia vhosts, `a2enmod`, `a2ensite`, añade hosts y recarga Apache).
-- El proyecto GNS3 no se toca: `setup-proxy.sh` inyecta en `/etc/hosts` `www.srdsi.lab`, `frontend.srdsi.lab` y `balanceo.srdsi.lab` (proxyweb) y `servicio`/`www` (clientes). Los `.extra` no duplican líneas.
+- El proyecto GNS3 no se toca; `gns3/webterm:latest` (cliente1) no está en la VM y se sustituye por `iptermplus:latest` solo en la copia extraída dentro de ella. `setup-proxy.sh` inyecta en `/etc/hosts` `www.srdsi.lab`, `frontend.srdsi.lab` y `balanceo.srdsi.lab` (proxyweb) y `servicio`/`www` (clientes). Los `.extra` no duplican líneas.
 - `configs/proxyweb/frontend.conf` usa `ProxyPreserveHost Off`; con `On` el backend recibe `Host: frontend.srdsi.lab` (se prueba en `resultados/11-cabeceras-on.txt`).
 - `proxy.crt` es `CN=frontend.srdsi.lab`, **sin SAN**; se valida con `curl --cacert /etc/apache2/certificados/ca-root.crt` (copiada a `/tmp/ca.crt` en el cliente).
 - El origen del ejercicio 3 está en la propia `proxyweb` (`Listen 8080` + `/var/www/sitio-8080`); el firewall no abre 8080 y `cliente1` no lo alcanza.
-- `bybusyness` **no** reparte proporcionalmente al `loadfactor` y puede dejar un miembro con `Busy` atascado fuera de rotación aunque el gestor lo muestre `Ok`; `lbmethod=byrequests` no existe en Apache 2.4.10.
+- `bybusyness` **no** reparte proporcionalmente al `loadfactor` y puede dejar un miembro con `Busy` atascado fuera de rotación aunque el gestor lo muestre `Ok`; el módulo `lbmethod_byrequests` existe pero no se habilita (solo `bybusyness`).
 - Con tres miembros, la caída de un backend produce **failover** (200 en los demás), no 503; el gestor lo marca `Init Err` y vuelve a `Ok` tras el `retry` (60 s).
 - La captura de tráfico se hace con la API de GNS3 (`start_capture`/`stop_capture` + `/pcap`) y se analiza con `tshark` en el anfitrión: los contenedores no traen `dumpcap`/`tcpdump` y la VM no trae `tshark`.
-- Capturas: `Xvfb` no está instalado; se arranca `Xorg :99` con `sudo` y el arnés usa ese display. `capturar.sh` ejecuta el arnés **desacoplado** de la sesión SSH (si no, lxterminal no arranca).
+- Capturas: `Xvfb` no está instalado; `scripts/iniciar-x.sh` arranca `Xorg :99` con `sudo` y el arnés usa ese display. `capturar.sh` ejecuta el arnés **desacoplado** de la sesión SSH (si no, lxterminal no arranca).
 - El gestor se restringe con `Require ip 192.0.1.0/24`: `200` desde `cliente1`, `403` desde `cliente2`.
 
 ## Limitaciones y gotchas

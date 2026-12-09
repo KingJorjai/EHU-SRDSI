@@ -1,10 +1,7 @@
-** WARNING: connection is not using a post-quantum key exchange algorithm.
-** This session may be vulnerable to "store now, decrypt later" attacks.
-** The server may need to be upgraded. See https://openssh.com/pq.html
 * SSL connection using TLSv1.2 / ECDHE-RSA-AES256-GCM-SHA384
 * 	 subject: C=ES; ST=GI; O=SRDSI; OU=LABS; CN=frontend.srdsi.lab; emailAddress=webadmin@srdsi.lab
 * 	 start date: 2021-05-02 21:14:51 GMT
 * 	 expire date: 2029-07-19 21:14:51 GMT
 * 	 issuer: C=ES; ST=GI; O=SRDSI; OU=LABS; CN=CA-SRDSI
 > GET / HTTP/1.1
-</HTML>< HTTP/1.1 200 OK
+HTTP/1.1 200 OK

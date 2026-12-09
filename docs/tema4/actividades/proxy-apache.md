@@ -6,7 +6,7 @@ Actividad de **proxy inverso, balanceo de carga y enmascarado de URL** con Apach
 [:material-file-pdf-box: Informe completo (PDF)](../../assets/pdf/informe-proxy.pdf){ .md-button }
 
 !!! success "Ejecutada en la VM y verificada"
-    La actividad se ha resuelto en la VM `SRDSI-Debian11-GNS3` con GNS3 2.2.27, Docker 20.10.11 y Apache 2.4.10. Las capturas y los resultados son reales; los pasos que requieren ese entorno están marcados como **VM**.
+    La actividad se ha resuelto en la VM `SRDSI-Debian11-GNS3` con GNS3 2.2.27, Docker 20.10.11 y Apache 2.4.10. Las capturas y los resultados son reales; toda la puesta en marcha, la aplicación de la configuración y las comprobaciones requieren esa VM.
 
 ## Entorno de trabajo
 
@@ -43,6 +43,9 @@ curl -X POST http://localhost:3080/v2/projects/load \
 ```
 
 La configuración se aplica con `scripts/setup-proxy.sh`, que copia los vhosts a `proxyweb`, habilita módulos y sitios, añade las entradas de `/etc/hosts` que el proyecto no trae y recarga Apache. El proyecto GNS3 **no se modifica**.
+
+!!! warning "Imagen de `cliente1`"
+    El proyecto original usa `gns3/webterm:latest` para `cliente1`, que no está en la VM. En la copia extraída dentro de la VM se sustituye por `iptermplus:latest` (solo ahí; el tar del repositorio queda intacto). Queda anotado en [`01-imagenes.txt`](../../assets/resultados/proxy/01-imagenes.txt).
 
 !!! note "Nombres e IP"
     `frontend.srdsi.lab` y `balanceo.srdsi.lab` vienen resueltos en los clientes; `servicio.srdsi.lab` y `www.srdsi.lab` se añaden desde `configs/clientes/hosts.extra`. `proxyweb` resuelve `frontend` y `balanceo` a `127.0.0.1` para las comprobaciones locales.
@@ -122,14 +125,14 @@ El certificado del laboratorio es `CN=frontend.srdsi.lab`, emitido por `CA-SRDSI
 </Location>
 ```
 
-Doce peticiones desde `cliente1` se reparten entre los tres backends:
+En una tanda de 12 peticiones desde `cliente1`, 11 obtuvieron respuesta y se repartieron entre los tres backends (5/3/3); una conexión no obtuvo respuesta. En la tanda de 24 de `resultados/20-reparto.txt` respondieron 22 (2 sin respuesta). El balanceador no reintenta esas conexiones fallidas, y el reparto cambia entre tandas:
 
 ![Reparto entre backends](../../assets/capturas/lab-proxy/pantallazos/05-reparto.png)
 
 **Figura 5.** Reparto real de 12 peticiones entre los tres servidores.
 
 !!! warning "El reparto no es proporcional al `loadfactor`"
-    Con `bybusyness`, Apache elige por carga instantánea y, con peticiones rápidas, tiende a agrupar. En Apache 2.4.10 `lbmethod=byrequests` no está disponible. Además, un miembro puede quedarse con el contador `Busy` atascado y dejar de recibir peticiones aunque el gestor lo muestre `Ok`.
+    Con `bybusyness`, Apache elige por carga instantánea y, con peticiones rápidas, tiende a agrupar. El módulo `lbmethod_byrequests` existe en esta versión pero **no está habilitado** (solo se habilita `bybusyness`, como pide el enunciado); además, un miembro puede quedarse con el contador `Busy` atascado y dejar de recibir peticiones aunque el gestor lo muestre `Ok`.
 
 El gestor muestra los tres miembros, su factor, estado y contadores:
 
@@ -141,13 +144,13 @@ El acceso está restringido a la red de `cliente1`: `200` desde `cliente1` y `40
 
 ### Caída y recuperación de un backend
 
-Al detener Apache en `s_backend-1`, el puerto 80 se cierra y el balanceador **redirige las peticiones a los otros dos**; no aparece un 503 mientras quede algún miembro disponible:
+Al detener Apache en `s_backend-1`, el puerto 80 se cierra y el balanceador **redirige las peticiones a los otros dos**. En la tanda registrada en `resultados/23-backend-caido.txt`, la primera petición no obtuvo respuesta y las demás fueron a `TWO` y `THREE`; no aparece un 503 mientras quede algún miembro disponible:
 
 ![Backend caído](../../assets/capturas/lab-proxy/pantallazos/07-caido.png)
 
 **Figura 7.** `s_backend-1` detenido; las peticiones siguen en `TWO` y `THREE`.
 
-El gestor marca el miembro como `Init Err` y, tras reiniciar el servicio y esperar el `retry` (60 s), vuelve a `Ok` y recibe tráfico:
+El gestor marca el miembro como `Init Err` y, tras reiniciar el servicio, vuelve a `Ok` y recibe tráfico (`resultados/25-gestor-recuperado.txt`). No se ha medido el instante exacto de la recuperación; el `retry` por defecto es de 60 s:
 
 ![Gestor con un miembro caído](../../assets/capturas/lab-proxy/pantallazos/08-gestor-caido.png)
 
@@ -189,7 +192,7 @@ El puerto 8080 **no** se publica: el firewall solo abre 80 y 443, así que desde
 - **Certificado sin SAN**: algunos navegadores lo rechazan aunque el nombre coincida; `curl --cacert` con la CA del laboratorio valida.
 - **`ProxyPreserveHost On`** cambia el `Host` que ve el backend; si filtra por nombre, puede devolver 404.
 - **`bybusyness` no reparte proporcionalmente** y puede dejar un miembro fuera de rotación con `Busy` atascado.
-- **`lbmethod=byrequests` no existe en Apache 2.4.10**: usarlo rompe `configtest`.
+- **`lbmethod_byrequests` no está habilitado** (solo `bybusyness`): activarlo requiere `a2enmod lbmethod_byrequests` y reiniciar Apache.
 - **Sin `dumpcap`/`tcpdump` en los contenedores**: se usa la captura de enlace de GNS3 y `tshark` en el anfitrión.
 - **Reinicio de nodos**: se pierden vhosts, módulos y `/etc/hosts`; `setup-proxy.sh` los restaura.
 
@@ -199,6 +202,7 @@ El puerto 8080 **no** se publica: el firewall solo abre 80 y 443, así que desde
 - [Script de aplicación](../../assets/scripts/proxy/setup-proxy.sh), [ejecución en nodos](../../assets/scripts/proxy/nodo.sh) y [captura GNS3](../../assets/scripts/proxy/capturar-gns3.py).
 - [Resultados](../../assets/resultados/proxy/10-cabeceras-off.txt): cabeceras, reparto, gestor, backend caído, pruebas del 8080 e idempotencia (mismo directorio).
 - [Capturas](../../assets/capturas/lab-proxy/pantallazos/01-topologia.png): figuras y pcaps de las cabeceras (mismo directorio).
+- [Recuperación del backend](../../assets/resultados/proxy/25-gestor-recuperado.txt) y [tanda tras la recuperación](../../assets/resultados/proxy/26-recuperado.txt).
 
 ## Entrega
 
