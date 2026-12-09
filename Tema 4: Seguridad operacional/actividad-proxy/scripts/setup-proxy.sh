@@ -1,0 +1,63 @@
+#!/bin/sh
+# Aplica la configuración de la actividad de proxy en los nodos de GNS3.
+# Uso: setup-proxy.sh [ej1|ej2|ej3|todo]
+set -eu
+DIR=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+NODO="$DIR/scripts/nodo.sh"
+CFG="$DIR/configs"
+MODE=${1:-todo}
+
+add_lines() {
+    node=$1; file=$2; frag=$3
+    while IFS= read -r line; do
+        [ -n "$line" ] || continue
+        "$NODO" "$node" sh -c "grep -qxF '$line' '$file' || echo '$line' >> '$file'"
+    done < "$frag"
+}
+
+install_site() {
+    site=$1
+    "$NODO" proxyweb sh -c "cat > /etc/apache2/sites-available/$site.conf" \
+        < "$CFG/proxyweb/$site.conf"
+}
+
+case "$MODE" in
+    ej1)  MODS="proxy proxy_http ssl socache_shmcb"; SITES="frontend" ;;
+    ej2)  MODS="proxy proxy_http proxy_balancer lbmethod_bybusyness"; SITES="balanceo" ;;
+    ej3)  MODS=""; SITES="servicio sitio-8080" ;;
+    todo) MODS="proxy proxy_http proxy_balancer lbmethod_bybusyness ssl socache_shmcb"
+          SITES="frontend balanceo servicio sitio-8080" ;;
+    *)    echo "uso: $0 [ej1|ej2|ej3|todo]" >&2; exit 2 ;;
+esac
+
+for site in frontend balanceo servicio sitio-8080; do
+    install_site "$site"
+done
+
+if [ -n "$MODS" ]; then
+    # shellcheck disable=SC2086
+    "$NODO" proxyweb a2enmod -q $MODS
+fi
+for site in $SITES; do
+    "$NODO" proxyweb a2ensite -q "$site"
+done
+
+if [ "$MODE" = "ej3" ] || [ "$MODE" = "todo" ]; then
+    add_lines proxyweb /etc/apache2/ports.conf "$CFG/proxyweb/ports.conf.extra"
+    add_lines proxyweb /etc/hosts "$CFG/proxyweb/hosts.extra"
+    add_lines cliente1 /etc/hosts "$CFG/clientes/hosts.extra"
+    add_lines cliente2 /etc/hosts "$CFG/clientes/hosts.extra"
+    "$NODO" proxyweb sh -c 'mkdir -p /var/www/sitio-8080 && cat > /var/www/sitio-8080/index.html' <<'HTML'
+<!DOCTYPE html>
+<HTML>
+<HEAD><TITLE>SERVICIO INTERNO 8080</TITLE></HEAD>
+<BODY>
+        <H1> ******** SITIO ORIGEN www.srdsi.lab:8080 ******** </H1>
+</BODY>
+</HTML>
+HTML
+fi
+
+"$NODO" proxyweb apache2ctl configtest
+"$NODO" proxyweb apache2ctl graceful
+echo "OK: $MODE aplicado"
