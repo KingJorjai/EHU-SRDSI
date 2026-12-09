@@ -1,0 +1,44 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+== Origen directo (proxyweb -> www.srdsi.lab:8080) ==
+HTTP/1.1 200 OK
+Date: Wed, 09 Dec 2026 13:28:40 GMT
+Server: Apache/2.4.10 (Debian)
+Last-Modified: Wed, 09 Dec 2026 13:28:32 GMT
+ETag: "a5-662336f67252c"
+Accept-Ranges: bytes
+Content-Length: 165
+Vary: Accept-Encoding
+Content-Type: text/html
+
+<!DOCTYPE html>
+<HTML>
+<HEAD><TITLE>SERVICIO INTERNO 8080</TITLE></HEAD>
+<BODY>
+        <H1> ******** SITIO ORIGEN www.srdsi.lab:8080 ******** </H1>
+</BODY>
+</HTML>
+
+== Acceso enmascarado (cliente1 -> servicio.srdsi.lab) ==
+HTTP/1.1 200 OK
+Date: Wed, 09 Dec 2026 13:28:41 GMT
+Server: Apache/2.4.10 (Debian)
+Last-Modified: Wed, 09 Dec 2026 13:28:32 GMT
+ETag: "a5-662336f67252c"
+Accept-Ranges: bytes
+Content-Length: 165
+Vary: Accept-Encoding
+Content-Type: text/html
+
+<!DOCTYPE html>
+<HTML>
+<HEAD><TITLE>SERVICIO INTERNO 8080</TITLE></HEAD>
+<BODY>
+        <H1> ******** SITIO ORIGEN www.srdsi.lab:8080 ******** </H1>
+</BODY>
+</HTML>
+
+== Directo al 8080 desde cliente1 (debe fallar) ==
+000
+BLOQUEADO

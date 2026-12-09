@@ -1,5 +1,6 @@
 #!/bin/sh
 # Captura: el puerto 8080 no es accesible desde los clientes.
+printf "\033]0;cliente1: 8080 bloqueado\007"
 NODO=/tmp/proxy-lab/scripts/nodo.sh
 clear
 echo '### cliente1: acceso directo al 8080 (debe fallar)'
