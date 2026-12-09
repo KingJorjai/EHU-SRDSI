@@ -40,12 +40,14 @@ Repo público de prácticas de **Seguridad, Rendimiento y Disponibilidad de Serv
   - `actividad-lynis/` — `Lynis-hardening-tool.pdf`.
 - `Tema 4: Seguridad operacional/`
   - `SRDSI_T4-1-2.pdf` — teoría 4.1 (introducción) y 4.2 (firewalls), image-based.
+  - `SRDSI_T4-3.pdf` — teoría 4.3 (servidores proxy), image-based (16 páginas; diapositivas 53–63).
   - `actividad-firewall/` — `lab_firewall.pdf` (iptables, GNS3, DMZ), `scripts/` (script final y lanzadores), `resultados/` (matrices, `iptables-save`, conntrack), `capturas/` (pcap, logs, `pantallazos/` y `guion-capturas.md`) e `informe/` (informe.md/pdf). Los artefactos de la VM (`SRDSI-Debian11-GNS3*.zip`, `iptermlog*.tar.gz`) **no se versionan**.
+  - `actividad-proxy/` — `Lab_proxy.pdf`, `infra/proxy-web-apache.tar.gz` (proyecto GNS3 **versionado y sin modificar**), `configs/` (vhosts, `ports.conf.extra`, `hosts.extra`), `scripts/` (`setup-proxy.sh`, `nodo.sh`, `capturar-gns3.py` y arnés de capturas), `capturas/`, `resultados/` e `informe/`.
 - `docs/` — fuente MkDocs del sitio:
   - `guia/`, `tema1/{teoria,comandos,actividades,lab-pki}/`, `tema2/{teoria,comandos,actividades,lab-ssl}/`, `tema3/{teoria,actividades}/`, `tema4/{teoria,actividades}/`, `chuletas/`, `recursos/`.
   - T2-5 y MACsec: `docs/tema2/teoria/nivel-enlace.md` y `docs/tema2/actividades/macsec.md`.
   - Tema 3: `docs/tema3/teoria/{servicios-seguros,servicio-www}.md` y `docs/tema3/actividades/{apache,lynis}.md`.
-  - Tema 4: `docs/tema4/teoria/{seguridad-operacional,firewalls}.md` y `docs/tema4/actividades/firewall.md`.
+  - Tema 4: `docs/tema4/teoria/{seguridad-operacional,firewalls,proxy}.md` y `docs/tema4/actividades/{firewall,proxy-apache}.md`.
   - PKI 2ª fase: `docs/tema1/lab-pki/pki2.md`.
 - `assets/banner.svg`, `assets/preview.png` — solo para el README; no forman parte del sitio.
 - `mkdocs.yml`, `mkdocs.offline.yml`, `requirements.txt`, `scripts/prepare_docs_assets.sh`, `.github/workflows/docs.yml` — construcción, bundle offline y despliegue.
@@ -193,8 +195,8 @@ OpenSSH y TLS/DTLS:
 
 ## Tema 4
 
-- Teoría: `docs/tema4/teoria/{seguridad-operacional,firewalls}.md`; actividad: `docs/tema4/actividades/firewall.md`.
-- `SRDSI_T4-1-2.pdf` cubre 4.1 y 4.2 (31 diapositivas, image-based; OCR con `tesseract` en inglés). 4.3–4.6 no están.
+- Teoría: `docs/tema4/teoria/{seguridad-operacional,firewalls,proxy}.md`; actividades: `docs/tema4/actividades/{firewall,proxy-apache}.md`.
+- `SRDSI_T4-1-2.pdf` cubre 4.1 y 4.2 (31 diapositivas, image-based; OCR con `tesseract` en inglés). `SRDSI_T4-3.pdf` cubre 4.3 (16 páginas; anclas útiles 6–16 = diapositivas 53–63). 4.4–4.6 no están.
 - Actividad de firewall **ejecutada** en la VM `SRDSI-Debian11-GNS3` (GNS3 2.2.27, Docker 20.10.11, iptables legacy). Resultados en `actividad-firewall/{resultados,capturas}` e informe en `actividad-firewall/informe/informe.pdf`.
 - El proyecto GNS3 se extrae de `~/Images-GNS3/srdsi-firewall.tar.gz` dentro de la VM; los nodos son contenedores Docker y se pueden controlar con `docker exec`.
 - La figura 1 del informe es una **captura real de GNS3** (`informe/img/topologia-gns3.png`), no un esquema: se tomó con la VM en headless y `scrot`.
@@ -203,6 +205,20 @@ OpenSSH y TLS/DTLS:
 - El PDF corta la condición 4 de la política general («No permitir a los servidores de la DMZ establecer conexiones…»).
 - Para registrar descartes: `sudo sysctl -w net.netfilter.nf_log_all_netns=1`; las entradas aparecen en `/var/log/messages` y en `dmesg` del nodo `FW`.
 - En `scripts/fw-rules.sh`, las reglas anti-*spoofing* van **después** del `LOG` para que sus descartes también se registren. La prueba con alias `192.168.1.10` está en `resultados/13-anti-spoofing.txt` y `capturas/pantallazos/09-anti-spoofing.png`.
+
+### Actividad Apache proxy
+
+- Topología: `FW` (`10.1.1.1`, `10.0.0.1`, `203.0.113.24`), `proxyweb` `10.0.0.100`, backends `10.1.1.101-103`, clientes `192.0.1.125` y `192.0.2.125`.
+- Configuración en `actividad-proxy/configs/`; se aplica con `scripts/setup-proxy.sh [ej1|ej2|ej3|todo]` (copia vhosts, `a2enmod`, `a2ensite`, añade hosts y recarga Apache).
+- El proyecto GNS3 no se toca: `setup-proxy.sh` inyecta en `/etc/hosts` `www.srdsi.lab`, `frontend.srdsi.lab` y `balanceo.srdsi.lab` (proxyweb) y `servicio`/`www` (clientes). Los `.extra` no duplican líneas.
+- `configs/proxyweb/frontend.conf` usa `ProxyPreserveHost Off`; con `On` el backend recibe `Host: frontend.srdsi.lab` (se prueba en `resultados/11-cabeceras-on.txt`).
+- `proxy.crt` es `CN=frontend.srdsi.lab`, **sin SAN**; se valida con `curl --cacert /etc/apache2/certificados/ca-root.crt` (copiada a `/tmp/ca.crt` en el cliente).
+- El origen del ejercicio 3 está en la propia `proxyweb` (`Listen 8080` + `/var/www/sitio-8080`); el firewall no abre 8080 y `cliente1` no lo alcanza.
+- `bybusyness` **no** reparte proporcionalmente al `loadfactor` y puede dejar un miembro con `Busy` atascado fuera de rotación aunque el gestor lo muestre `Ok`; `lbmethod=byrequests` no existe en Apache 2.4.10.
+- Con tres miembros, la caída de un backend produce **failover** (200 en los demás), no 503; el gestor lo marca `Init Err` y vuelve a `Ok` tras el `retry` (60 s).
+- La captura de tráfico se hace con la API de GNS3 (`start_capture`/`stop_capture` + `/pcap`) y se analiza con `tshark` en el anfitrión: los contenedores no traen `dumpcap`/`tcpdump` y la VM no trae `tshark`.
+- Capturas: `Xvfb` no está instalado; se arranca `Xorg :99` con `sudo` y el arnés usa ese display. `capturar.sh` ejecuta el arnés **desacoplado** de la sesión SSH (si no, lxterminal no arranca).
+- El gestor se restringe con `Require ip 192.0.1.0/24`: `200` desde `cliente1`, `403` desde `cliente2`.
 
 ## Limitaciones y gotchas
 
