@@ -53,6 +53,7 @@ copy "$T3/SRDSI_T3-1-2.pdf" "$DEST/pdf/SRDSI_T3-1-2.pdf"
 copy "$T3/SRDSI_T3-3.pdf"   "$DEST/pdf/SRDSI_T3-3.pdf"
 copy "$T3/SRDSI_T3-4.pdf"   "$DEST/pdf/SRDSI_T3-4.pdf"
 copy "$T4/SRDSI_T4-1-2.pdf" "$DEST/pdf/SRDSI_T4-1-2.pdf"
+copy "$T4/SRDSI_T4-3.pdf" "$DEST/pdf/SRDSI_T4-3.pdf"
 
 copy "$T1/lab-pki/docs/Enunciado-lab-PKI-1.pdf"              "$DEST/pdf/lab-pki-enunciado.pdf"
 copy "$T1/lab-pki/docs/Enunciado-lab-PKI-2.pdf"              "$DEST/pdf/lab-pki2-enunciado.pdf"

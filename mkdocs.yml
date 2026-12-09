@@ -156,6 +156,7 @@ nav:
       - Teoría:
           - Seguridad operacional: tema4/teoria/seguridad-operacional.md
           - Firewalls: tema4/teoria/firewalls.md
+          - Servidores proxy: tema4/teoria/proxy.md
       - Actividades:
           - Firewall con iptables: tema4/actividades/firewall.md
   - Chuletas:

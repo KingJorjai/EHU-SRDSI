@@ -24,6 +24,7 @@ Los ficheros se copian a `docs/assets/pdf/` al construir el sitio. Puedes abrirl
 - [Tema 3 — Seguridad en DNS (3.3)](../assets/pdf/SRDSI_T3-3.pdf)
 - [Tema 3 — Correo electrónico (3.4)](../assets/pdf/SRDSI_T3-4.pdf)
 - [Tema 4 — Seguridad operacional (4.1 y 4.2)](../assets/pdf/SRDSI_T4-1-2.pdf)
+- [Tema 4 — Servidores proxy (4.3)](../assets/pdf/SRDSI_T4-3.pdf)
 
 ## Enunciados y actividades
 
