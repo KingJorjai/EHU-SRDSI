@@ -1,0 +1,27 @@
+== reinicio de backend-1: 2026-12-09T15:44:06+01:00 ==
+servicio arrancado: 2026-12-09T15:44:07+01:00
+15:44:17 estado=Err
+15:44:27 estado=Err
+15:44:38 estado=Err
+15:44:48 estado=Err
+15:44:58 estado=Err
+15:45:09 estado=Err
+15:45:19 estado=Err
+15:45:29 estado=Err
+15:45:40 estado=Err
+== 6 peticiones tras la recuperación ==
+BACKEND TWO
+BACKEND THREE
+BACKEND ONE
+BACKEND ONE
+BACKEND TWO
+BACKEND THREE
+
+== gestor tras las peticiones: 2026-12-09T15:45:48+01:00 ==
+   [2]http://backend-1.srdsi.lab/ 2 0 Init Ok 9 0 2 1.7K 1.2K
+   [3]http://backend-2.srdsi.lab/ 1 0 Init Ok 8 0 -1 1.7K 1.2K
+   [4]http://backend-3.srdsi.lab/ 1 0 Init Ok 8 0 -1 1.7K 1.2K
+   2. http://balanceo.srdsi.lab/gestor-balanceo?b=mycluster&w=http://backend-1.srdsi.lab/&nonce=fe2e9ee1-b89d-4ed1-bb6d-80645e8fab5e
+   3. http://balanceo.srdsi.lab/gestor-balanceo?b=mycluster&w=http://backend-2.srdsi.lab/&nonce=fe2e9ee1-b89d-4ed1-bb6d-80645e8fab5e
+   4. http://balanceo.srdsi.lab/gestor-balanceo?b=mycluster&w=http://backend-3.srdsi.lab/&nonce=fe2e9ee1-b89d-4ed1-bb6d-80645e8fab5e
+   [2]http://backend-1.srdsi.lab/ 2 0 Init Ok 9 0 2 1.7K 1.2K

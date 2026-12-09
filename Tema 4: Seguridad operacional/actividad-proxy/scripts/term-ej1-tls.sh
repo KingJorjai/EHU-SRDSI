@@ -1,10 +1,11 @@
 #!/bin/sh
-# Captura: validación TLS con la CA del laboratorio.
-NODO=/tmp/proxy-lab/scripts/nodo.sh
-printf '\033]0;cliente1: TLS con la CA del laboratorio\007'
+# Captura: acceso seguro desde cliente1 con la CA del laboratorio.
+printf '\033]0;cliente1: HTTPS con la CA del laboratorio\007'
 clear
-echo '### cliente1: curl -sv --cacert /tmp/ca.crt https://frontend.srdsi.lab/'
+echo '### cliente1: lynx https (sin CA del sistema)'
+/tmp/proxy-lab/scripts/nodo.sh cliente1 lynx -dump https://frontend.srdsi.lab/ 2>&1 | tail -3
 echo
-"$NODO" cliente1 curl -sv --cacert /tmp/ca.crt https://frontend.srdsi.lab/ 2>&1 \
-    | grep -E "SSL connection|subject:|issuer:|start date|expire date|HTTP/1.1|BACKEND|<H1>"
+echo '### cliente1: curl -sv --cacert /tmp/ca.crt https://frontend.srdsi.lab/'
+/tmp/proxy-lab/scripts/nodo.sh cliente1 curl -sv --cacert /tmp/ca.crt https://frontend.srdsi.lab/ 2>&1 \
+  | grep -E "SSL connection|subject:|issuer:|HTTP/1.1|BACKEND"
 sleep 60

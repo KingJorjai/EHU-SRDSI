@@ -6,7 +6,8 @@ Todo lo que se aplica en los nodos vive aquí y se instala con
 
 | Nodo | Fichero | Destino en el nodo |
 | --- | --- | --- |
-| `proxyweb` | `proxyweb/frontend.conf` | `/etc/apache2/sites-available/frontend.conf` |
+| `proxyweb` | `proxyweb/frontend-http.conf` | `frontend.conf` (fase HTTP) |
+| `proxyweb` | `proxyweb/frontend-tls.conf` | `frontend.conf` (fase TLS) |
 | `proxyweb` | `proxyweb/balanceo.conf` | `/etc/apache2/sites-available/balanceo.conf` |
 | `proxyweb` | `proxyweb/servicio.conf` | `/etc/apache2/sites-available/servicio.conf` |
 | `proxyweb` | `proxyweb/sitio-8080.conf` | `/etc/apache2/sites-available/sitio-8080.conf` |

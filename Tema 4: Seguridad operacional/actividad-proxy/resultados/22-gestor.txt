@@ -1,0 +1,31 @@
+                  Load Balancer Manager for balanceo.srdsi.lab
+
+   Server Version: Apache/2.4.10 (Debian) OpenSSL/1.0.1t
+   Server Built: Sep 30 2019 19:32:08
+   Balancer changes will NOT be persisted on restart.
+   Balancers are inherited from main server.
+   ProxyPass settings are inherited from main server.
+     __________________________________________________________________
+
+  LoadBalancer Status for [1]balancer://mycluster [p1fa4a21e_mycluster]
+
+   MaxMembers StickySession DisableFailover Timeout FailoverAttempts
+   Method Path Active
+   3 [3 Used] (None) Off
+   0 2 bybusyness / Yes
+
+   Worker URL Route RouteRedir Factor Set Status Elected Busy Load To From
+   [2]http://backend-1.srdsi.lab/ 2 0 Init Ok 6 0 0 1.3K 900
+   [3]http://backend-2.srdsi.lab/ 1 0 Init Ok 3 0 0 648 450
+   [4]http://backend-3.srdsi.lab/ 1 0 Init Ok 3 0 0 648 462
+     __________________________________________________________________
+
+
+    Apache/2.4.10 (Debian) Server at balanceo.srdsi.lab Port 80
+
+References
+
+   1. http://balanceo.srdsi.lab/gestor-balanceo?b=mycluster&nonce=fe2e9ee1-b89d-4ed1-bb6d-80645e8fab5e
+   2. http://balanceo.srdsi.lab/gestor-balanceo?b=mycluster&w=http://backend-1.srdsi.lab/&nonce=fe2e9ee1-b89d-4ed1-bb6d-80645e8fab5e
+   3. http://balanceo.srdsi.lab/gestor-balanceo?b=mycluster&w=http://backend-2.srdsi.lab/&nonce=fe2e9ee1-b89d-4ed1-bb6d-80645e8fab5e
+   4. http://balanceo.srdsi.lab/gestor-balanceo?b=mycluster&w=http://backend-3.srdsi.lab/&nonce=fe2e9ee1-b89d-4ed1-bb6d-80645e8fab5e

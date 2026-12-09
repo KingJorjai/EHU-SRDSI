@@ -1,0 +1,8 @@
+== Resolución en proxyweb ==
+10.1.1.101      backend-1.srdsi.lab
+10.1.1.102      backend-2.srdsi.lab
+10.1.1.103      backend-3.srdsi.lab
+== Acceso directo a cada backend ==
+backend-1: 200
+backend-2: 200
+backend-3: 200

@@ -1,0 +1,17 @@
+== proxyweb -> www.srdsi.lab:8080 ==
+** The server may need to be upgraded. See https://openssh.com/pq.html
+               ******** SITIO ORIGEN www.srdsi.lab:8080 ********
+
+
+
+== cliente1 -> www.srdsi.lab:8080 (timeout 10 s) ==
+
+
+Exiting via interrupt: 15
+
+
+== cliente1 -> servicio.srdsi.lab ==
+** The server may need to be upgraded. See https://openssh.com/pq.html
+               ******** SITIO ORIGEN www.srdsi.lab:8080 ********
+
+

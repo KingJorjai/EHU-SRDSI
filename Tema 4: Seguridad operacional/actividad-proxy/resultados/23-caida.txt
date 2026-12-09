@@ -1,0 +1,11 @@
+== puerto 80 en backend-1 ==
+cerrado
+== 6 peticiones desde cliente1 ==
+200 200 200 200 200 200 
+== gestor ==
+   [2]http://backend-1.srdsi.lab/ 2 0 Init Err 7 0 -2 1.3K 900
+   [3]http://backend-2.srdsi.lab/ 1 0 Init Ok 6 0 1 1.3K 900
+   [4]http://backend-3.srdsi.lab/ 1 0 Init Ok 6 0 1 1.3K 924
+   2. http://balanceo.srdsi.lab/gestor-balanceo?b=mycluster&w=http://backend-1.srdsi.lab/&nonce=fe2e9ee1-b89d-4ed1-bb6d-80645e8fab5e
+   3. http://balanceo.srdsi.lab/gestor-balanceo?b=mycluster&w=http://backend-2.srdsi.lab/&nonce=fe2e9ee1-b89d-4ed1-bb6d-80645e8fab5e
+   4. http://balanceo.srdsi.lab/gestor-balanceo?b=mycluster&w=http://backend-3.srdsi.lab/&nonce=fe2e9ee1-b89d-4ed1-bb6d-80645e8fab5e

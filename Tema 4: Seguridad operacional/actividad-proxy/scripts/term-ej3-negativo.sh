@@ -1,13 +1,10 @@
 #!/bin/sh
-# Captura: el puerto 8080 no es accesible desde los clientes.
-printf "\033]0;cliente1: 8080 bloqueado\007"
-NODO=/tmp/proxy-lab/scripts/nodo.sh
+# Captura: el 8080 no es accesible desde cliente1.
+printf '\033]0;cliente1: 8080 no accesible\007'
 clear
-echo '### cliente1: acceso directo al 8080 (debe fallar)'
-if "$NODO" cliente1 curl -sS -m 4 -o /dev/null -w '%{http_code}\n' \
-        http://www.srdsi.lab:8080/ 2>/dev/null; then
-    echo 'ALCANZABLE (revisar el firewall)'
-else
-    echo 'BLOQUEADO por el firewall'
-fi
-sleep 30
+echo '### cliente1: curl -m 5 http://www.srdsi.lab:8080/'
+echo
+/tmp/proxy-lab/scripts/nodo.sh cliente1 curl -sS -m 5 -o /dev/null -w 'HTTP %{http_code}\n' http://www.srdsi.lab:8080/ 2>&1 || true
+echo
+echo 'El firewall solo publica 80 y 443; el 8080 queda interno.'
+sleep 60

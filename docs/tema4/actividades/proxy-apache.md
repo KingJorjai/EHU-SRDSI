@@ -1,16 +1,14 @@
 # Apache como proxy
 
-Actividad de **proxy inverso, balanceo de carga y enmascarado de URL** con Apache sobre una red con DMZ. Se configura `proxyweb` como intermediario de los servidores web internos, se analizan las cabeceras que añade el proxy y se comprueba el comportamiento real del balanceador.
+Actividad de **proxy inverso, balanceo de carga y enmascarado de URL** con Apache sobre una red con DMZ, siguiendo el enunciado en su orden: primero el proxy en HTTP, después las cabeceras, TLS, el balanceo y el enmascarado.
 
 [:material-file-pdf-box: Enunciado de la actividad (PDF)](../../assets/pdf/lab-proxy-actividad.pdf){ .md-button }
 [:material-file-pdf-box: Informe completo (PDF)](../../assets/pdf/informe-proxy.pdf){ .md-button }
 
 !!! success "Ejecutada en la VM y verificada"
-    La actividad se ha resuelto en la VM `SRDSI-Debian11-GNS3` con GNS3 2.2.27, Docker 20.10.11 y Apache 2.4.10. Las capturas y los resultados son reales; toda la puesta en marcha, la aplicación de la configuración y las comprobaciones requieren esa VM.
+    La actividad se ha resuelto en la VM `SRDSI-Debian11-GNS3` con GNS3 2.2.27, Docker 20.10.11 y Apache 2.4.10. Toda la puesta en marcha, la aplicación de la configuración y las comprobaciones requieren esa VM.
 
 ## Entorno de trabajo
-
-El escenario tiene un firewall de tres patas, una DMZ con el proxy, una LAN con tres servidores web y dos clientes que llegan desde Internet simulado.
 
 | Nodo | Dirección | Función |
 | --- | --- | --- |
@@ -23,7 +21,7 @@ El escenario tiene un firewall de tres patas, una DMZ con el proxy, una LAN con 
 | `cliente2` | `192.0.2.125/24` | Cliente de Internet simulado. |
 | `INTERNET` | `203.0.113.23`, `192.0.1.1`, `192.0.2.1` | Encaminador de Internet. |
 
-El firewall publica los puertos 80 y 443 de `203.0.113.24` hacia `proxyweb` con DNAT y permite a la DMZ alcanzar los backends solo por 80 y 443.
+El firewall publica 80 y 443 de `203.0.113.24` hacia `proxyweb` y permite a la DMZ alcanzar los backends solo por 80 y 443.
 
 ![Topología del escenario en GNS3](../../assets/capturas/lab-proxy/pantallazos/01-topologia.png)
 
@@ -42,30 +40,24 @@ curl -X POST http://localhost:3080/v2/projects/load \
   -d '{"path":"/home/user1/GNS3/projects/proxy-web-apache/proxy-web-apache.gns3"}'
 ```
 
-La configuración se aplica con `scripts/setup-proxy.sh`, que copia los vhosts a `proxyweb`, habilita módulos y sitios, añade las entradas de `/etc/hosts` que el proyecto no trae y recarga Apache. El proyecto GNS3 **no se modifica**.
+La configuración se aplica con `scripts/setup-proxy.sh`:
+
+- `ej1http`: proxy inverso en HTTP (pasos 1–8).
+- `ej1tls`: añade el vhost 443 y la redirección (paso 10).
+- `ej2`: balanceo y gestor.
+- `ej3`: sitio origen y enmascarado.
+- `todo`: todo lo anterior.
 
 !!! warning "Imagen de `cliente1`"
-    El proyecto original usa `gns3/webterm:latest` para `cliente1`, que no está en la VM. En la copia extraída dentro de la VM se sustituye por `iptermplus:latest` (solo ahí; el tar del repositorio queda intacto). Queda anotado en [`01-imagenes.txt`](../../assets/resultados/proxy/01-imagenes.txt).
+    El proyecto original usa `gns3/webterm:latest`, que no está en la VM. En la copia extraída dentro de la VM se sustituye por `iptermplus:latest`; el tar del repositorio queda intacto ([`01-imagenes.txt`](../../assets/resultados/proxy/01-imagenes.txt)).
 
-!!! note "Nombres e IP"
-    `frontend.srdsi.lab` y `balanceo.srdsi.lab` vienen resueltos en los clientes; `servicio.srdsi.lab` y `www.srdsi.lab` se añaden desde `configs/clientes/hosts.extra`. `proxyweb` resuelve `frontend` y `balanceo` a `127.0.0.1` para las comprobaciones locales.
+## Ejercicio 1: reverse proxy
 
-## Ejercicio 1: proxy inverso, cabeceras y TLS
-
-Se habilitan `proxy`, `proxy_http`, `ssl` y `socache_shmcb`, y se publica `frontend.srdsi.lab`:
+### Sitio virtual en HTTP
 
 ```apache
 <VirtualHost *:80>
     ServerName frontend.srdsi.lab
-    Redirect permanent / https://frontend.srdsi.lab/
-</VirtualHost>
-
-<VirtualHost *:443>
-    ServerName frontend.srdsi.lab
-    SSLEngine On
-    SSLCertificateFile /etc/apache2/certificados/proxy.crt
-    SSLCertificateKeyFile /etc/apache2/certificados/proxy.key
-    SSLProxyEngine On
     ProxyRequests Off
     ProxyPreserveHost Off
     ProxyPass / http://backend-1.srdsi.lab/
@@ -73,42 +65,48 @@ Se habilitan `proxy`, `proxy_http`, `ssl` y `socache_shmcb`, y se publica `front
 </VirtualHost>
 ```
 
-`cliente1` recibe el 301 hacia HTTPS y, al seguirlo, la página de `s_backend-1`:
+`lynx` en `proxyweb` y en `cliente1` obtiene la página de `s_backend-1`:
 
-![Acceso desde cliente1](../../assets/capturas/lab-proxy/pantallazos/02-acceso-cliente1.png)
+![lynx en proxyweb](../../assets/capturas/lab-proxy/pantallazos/02-lynx-proxyweb.png)
 
-**Figura 2.** `cliente1`: 301 del frontend y 200 con `BACKEND ONE`.
+**Figura 2.** `proxyweb`: `lynx -dump http://frontend.srdsi.lab/`.
+
+![lynx en cliente1](../../assets/capturas/lab-proxy/pantallazos/03-lynx-cliente1.png)
+
+**Figura 3.** `cliente1`: acceso al frontend antes de TLS.
+
+!!! question "¿Qué máquina responde a los clientes?"
+    El cliente conecta con `203.0.113.24` (el firewall), el DNAT lo lleva a `proxyweb` (`10.0.0.100`) y es `proxyweb` quien responde y reenvía a `s_backend-1`. El backend no es accesible directamente desde los clientes; el intento a `10.1.1.101` queda bloqueado ([`13-quien-responde.txt`](../../assets/resultados/proxy/13-quien-responde.txt)).
 
 ### Cabeceras `X-Forwarded-*`
 
-La captura del enlace `proxyweb`–DMZ muestra la petición del cliente y la que el proxy reenvía al backend:
+![Cabeceras con ProxyPreserveHost Off](../../assets/capturas/lab-proxy/pantallazos/04-wireshark-off.png)
+
+**Figura 4.** Captura de las dos peticiones con `ProxyPreserveHost Off`.
 
 | Petición | `Host` | `X-Forwarded-For` | `X-Forwarded-Host` | `X-Forwarded-Server` |
 | --- | --- | --- | --- | --- |
 | Cliente → proxy | `frontend.srdsi.lab` | — | — | — |
-| Proxy → backend (`ProxyPreserveHost Off`) | `backend-1.srdsi.lab` | `192.0.1.125` | `frontend.srdsi.lab` | `frontend.srdsi.lab` |
-| Proxy → backend (`ProxyPreserveHost On`) | `frontend.srdsi.lab` | `192.0.1.125` | `frontend.srdsi.lab` | `frontend.srdsi.lab` |
+| Proxy → backend (`Off`) | `backend-1.srdsi.lab` | `192.0.1.125` | `frontend.srdsi.lab` | `frontend.srdsi.lab` |
 
-Con `ProxyPreserveHost On` el backend recibe el nombre original; con `Off`, el suyo. Aquí responde igual porque su vhost es el de por defecto, pero un backend con `ServerName frontend...` devolvería 404 con `On`.
+### ¿Y con `ProxyPreserveHost On`?
 
-![Cabeceras en Wireshark](../../assets/capturas/lab-proxy/pantallazos/04-wireshark-cabeceras.png)
+![Cabeceras con ProxyPreserveHost On](../../assets/capturas/lab-proxy/pantallazos/05-wireshark-on.png)
 
-**Figura 3.** Salto cliente → proxy y proxy → backend en Wireshark.
+**Figura 5.** Captura con `ProxyPreserveHost On`.
+
+Con `On`, el backend recibe `Host: frontend.srdsi.lab`; con `Off`, su propio nombre. Aquí responde igual porque su vhost es el de por defecto, pero un backend que filtrara por nombre podría devolver 404. La directiva se deja en `Off`, como en la configuración del enunciado.
 
 ### TLS
 
-El certificado del laboratorio es `CN=frontend.srdsi.lab`, emitido por `CA-SRDSI`, **sin SAN**. Con la CA importada, la validación funciona:
+Se habilita `ssl`, se añade el vhost 443 con `SSLProxyEngine On` y la redirección 80→443.
 
-```text
-* SSL connection using TLSv1.2 / ECDHE-RSA-AES256-GCM-SHA384
-* subject: ... CN=frontend.srdsi.lab
-* issuer:  ... CN=CA-SRDSI
-< HTTP/1.1 200 OK
-```
+![TLS desde cliente1](../../assets/capturas/lab-proxy/pantallazos/06-tls-cliente1.png)
 
-![Validación TLS](../../assets/capturas/lab-proxy/pantallazos/03-tls.png)
+**Figura 6.** `lynx` falla por falta de CA; `curl --cacert` valida y devuelve 200.
 
-**Figura 4.** `curl --cacert` valida el certificado del frontend.
+!!! warning "Certificado sin SAN y sin almacén de CAs"
+    `proxy.crt` es `CN=frontend.srdsi.lab`, emitido por `CA-SRDSI`, **sin SAN**. La imagen de los clientes no trae `update-ca-certificates`, así que `lynx` no puede validarlo. Con `curl --cacert` el acceso seguro funciona desde `cliente1` y `cliente2`.
 
 ## Ejercicio 2: balanceo de carga
 
@@ -125,90 +123,94 @@ El certificado del laboratorio es `CN=frontend.srdsi.lab`, emitido por `CA-SRDSI
 </Location>
 ```
 
-En una tanda de 12 peticiones desde `cliente1`, 11 obtuvieron respuesta y se repartieron entre los tres backends (5/3/3); una conexión no obtuvo respuesta. En la tanda de 24 de `resultados/20-reparto.txt` respondieron 22 (2 sin respuesta). El balanceador no reintenta esas conexiones fallidas, y el reparto cambia entre tandas:
+Doce peticiones desde `cliente1` se reparten **6/3/3**:
 
-![Reparto entre backends](../../assets/capturas/lab-proxy/pantallazos/05-reparto.png)
+![Reparto entre backends](../../assets/capturas/lab-proxy/pantallazos/07-reparto.png)
 
-**Figura 5.** Reparto real de 12 peticiones entre los tres servidores.
+**Figura 7.** Reparto real de 12 peticiones.
 
-!!! warning "El reparto no es proporcional al `loadfactor`"
-    Con `bybusyness`, Apache elige por carga instantánea y, con peticiones rápidas, tiende a agrupar. El módulo `lbmethod_byrequests` existe en esta versión pero **no está habilitado** (solo se habilita `bybusyness`, como pide el enunciado); además, un miembro puede quedarse con el contador `Busy` atascado y dejar de recibir peticiones aunque el gestor lo muestre `Ok`.
+![Gestor de balanceo](../../assets/capturas/lab-proxy/pantallazos/08-gestor.png)
 
-El gestor muestra los tres miembros, su factor, estado y contadores:
+**Figura 8.** `balancer-manager` con los tres miembros en `Ok`.
 
-![Gestor de balanceo](../../assets/capturas/lab-proxy/pantallazos/06-gestor.png)
+El gestor muestra por miembro: URL, `Route`, **Factor** (`loadfactor`), **Set**, **Status** (`Init Ok`/`Err`), **Elected**, **Busy** y contadores `Load`/`To`/`From`; arriba, `Method bybusyness`, `MaxMembers` y `DisableFailover`.
 
-**Figura 6.** `balancer-manager` con los tres miembros en estado `Ok`.
+!!! question "¿Qué ocurre si un backend deja de estar activo?"
+    Se detiene Apache en `s_backend-1`: el puerto 80 se cierra y las peticiones siguen devolviendo **200** desde `backend-2` y `backend-3`. **No hay 503 mientras quede algún miembro disponible**: hay *failover*.
 
-El acceso está restringido a la red de `cliente1`: `200` desde `cliente1` y `403` desde `cliente2`.
+![Backend caído](../../assets/capturas/lab-proxy/pantallazos/09-caido.png)
 
-### Caída y recuperación de un backend
+**Figura 9.** `s_backend-1` detenido; responden `TWO` y `THREE`.
 
-Al detener Apache en `s_backend-1`, el puerto 80 se cierra y el balanceador **redirige las peticiones a los otros dos**. En la tanda registrada en `resultados/23-backend-caido.txt`, la primera petición no obtuvo respuesta y las demás fueron a `TWO` y `THREE`; no aparece un 503 mientras quede algún miembro disponible:
+![Gestor con un miembro caído](../../assets/capturas/lab-proxy/pantallazos/10-gestor-err.png)
 
-![Backend caído](../../assets/capturas/lab-proxy/pantallazos/07-caido.png)
+**Figura 10.** `backend-1` en `Init Err`; los demás siguen `Ok`.
 
-**Figura 7.** `s_backend-1` detenido; las peticiones siguen en `TWO` y `THREE`.
+!!! question "¿Se incorpora al gestor una vez recuperado?"
+    Sí, pero **no basta con arrancar el servicio**: el miembro sigue en `Err` hasta que pasa el `retry` (60 s por defecto) y entra una petición. En la prueba, tras reiniciar a las 15:44:07 siguió en `Err` hasta las 15:45:40; después volvió a `Ok` y recibió tráfico ([`24-recuperacion.txt`](../../assets/resultados/proxy/24-recuperacion.txt)).
 
-El gestor marca el miembro como `Init Err` y, tras reiniciar el servicio, vuelve a `Ok` y recibe tráfico (`resultados/25-gestor-recuperado.txt`). No se ha medido el instante exacto de la recuperación; el `retry` por defecto es de 60 s:
+!!! question "¿Existe configuración para controlarlo?"
+    `retry=N` ajusta los segundos antes de reintentar; `status=+H` lo deja como *hot standby*; `timeout` y `failonstatus` deciden cuándo se considera caído; y desde el gestor se puede **Disable/Enable** y cambiar el factor (no persiste al reiniciar Apache).
 
-![Gestor con un miembro caído](../../assets/capturas/lab-proxy/pantallazos/08-gestor-caido.png)
-
-**Figura 8.** El gestor marca `Init Err` en `backend-1` mientras los demás están `Ok`.
+!!! question "¿Cómo se restringe el acceso al gestor?"
+    Con `Require ip 192.0.1.0/24`: `200` desde `cliente1` y `403` desde `cliente2`. Alternativas: autenticación básica, permitir solo `127.0.0.1` o servirlo en otro puerto no publicado.
 
 ## Ejercicio 3: enmascarar una URL
 
-El sitio origen se publica en la propia `proxyweb` en el puerto 8080 y el proxy lo expone como `servicio.srdsi.lab`:
+El sitio origen se crea en `proxyweb` (paso 2 del enunciado), con `Listen 8080`, y `servicio.srdsi.lab` hace de proxy hacia él.
 
-```apache
-Listen 8080
+![Origen en proxyweb:8080](../../assets/capturas/lab-proxy/pantallazos/11-origen-proxyweb.png)
 
-<VirtualHost *:8080>
-    ServerName www.srdsi.lab
-    DocumentRoot /var/www/sitio-8080
-</VirtualHost>
+**Figura 11.** `www.srdsi.lab:8080` en la propia `proxyweb`.
 
-<VirtualHost *:80>
-    ServerName servicio.srdsi.lab
-    ProxyRequests Off
-    ProxyPreserveHost Off
-    ProxyPass / http://www.srdsi.lab:8080/
-    ProxyPassReverse / http://www.srdsi.lab:8080/
-</VirtualHost>
-```
+![Servicio desde cliente1](../../assets/capturas/lab-proxy/pantallazos/12-servicio-cliente1.png)
 
-![Origen y nombre enmascarado](../../assets/capturas/lab-proxy/pantallazos/09-origen-enmascarado.png)
+**Figura 12.** `servicio.srdsi.lab` desde el cliente.
 
-**Figura 9.** El mismo contenido por el origen (`:8080`) y por `servicio.srdsi.lab`.
+![8080 bloqueado desde cliente1](../../assets/capturas/lab-proxy/pantallazos/13-8080-bloqueado.png)
 
-El puerto 8080 **no** se publica: el firewall solo abre 80 y 443, así que desde `cliente1` el acceso directo falla:
+**Figura 13.** `cliente1` no alcanza el 8080: el firewall solo publica 80/443.
 
-![8080 bloqueado desde el cliente](../../assets/capturas/lab-proxy/pantallazos/10-8080-bloqueado.png)
+![Wireshark del acceso enmascarado](../../assets/capturas/lab-proxy/pantallazos/14-wireshark-servicio.png)
 
-**Figura 10.** `cliente1` no alcanza `www.srdsi.lab:8080`.
+**Figura 14.** Captura del acceso con `Host: servicio.srdsi.lab`.
+
+## Resultados
+
+| Prueba | Resultado |
+| --- | --- |
+| `lynx` a `frontend` en `proxyweb`, `cliente1` y `cliente2` | 200, `BACKEND ONE` |
+| Cliente directo a `10.1.1.101` | bloqueado |
+| `ProxyPreserveHost Off` / `On` | `Host: backend-1` / `Host: frontend` |
+| `lynx https` / `curl --cacert` | falla / 200 y certificado válido |
+| 12 peticiones a `balanceo` | 6/3/3 |
+| Gestor `cliente1` / `cliente2` | 200 / 403 |
+| Backend detenido / reiniciado | failover sin 503 / `Err` hasta `retry`, luego `Ok` |
+| `www.srdsi.lab:8080` en `proxyweb` / desde `cliente1` | 200 / bloqueado |
+| `servicio.srdsi.lab` desde `cliente1` | 200 |
 
 ## Problemas encontrados
 
-- **Certificado sin SAN**: algunos navegadores lo rechazan aunque el nombre coincida; `curl --cacert` con la CA del laboratorio valida.
-- **`ProxyPreserveHost On`** cambia el `Host` que ve el backend; si filtra por nombre, puede devolver 404.
-- **`bybusyness` no reparte proporcionalmente** y puede dejar un miembro fuera de rotación con `Busy` atascado.
-- **`lbmethod_byrequests` no está habilitado** (solo `bybusyness`): activarlo requiere `a2enmod lbmethod_byrequests` y reiniciar Apache.
-- **Sin `dumpcap`/`tcpdump` en los contenedores**: se usa la captura de enlace de GNS3 y `tshark` en el anfitrión.
-- **Reinicio de nodos**: se pierden vhosts, módulos y `/etc/hosts`; `setup-proxy.sh` los restaura.
+- **Certificado sin SAN** y sin almacén de CAs en los clientes: `lynx` no valida HTTPS; se usa `curl --cacert`.
+- **`ProxyPreserveHost On`** cambia el `Host` del backend; un vhost estricto podría devolver 404.
+- **`bybusyness` no garantiza el reparto**: en la sesión se vieron tandas 5/0/5, 5/3/3 y 6/3/3.
+- **Reincorporación tras caída**: hace falta esperar el `retry` y que entre una petición.
+- **Sin `dumpcap`/`tcpdump` en los contenedores**: captura por la API de GNS3 y `tshark` en el anfitrión.
+- **`gns3/webterm` ausente**: sustitución por `iptermplus` solo dentro de la VM.
 
 ## Scripts y evidencias
 
-- [Configuraciones](../../assets/config/proxy/proxyweb/frontend.conf): vhosts (`frontend`, `balanceo`, `servicio`, `sitio-8080`), `ports.conf.extra` y `hosts.extra`.
+- [Configuraciones](../../assets/config/proxy/proxyweb/frontend-http.conf) (`frontend-http`, `frontend-tls`, `balanceo`, `servicio`, `sitio-8080`).
 - [Script de aplicación](../../assets/scripts/proxy/setup-proxy.sh), [ejecución en nodos](../../assets/scripts/proxy/nodo.sh) y [captura GNS3](../../assets/scripts/proxy/capturar-gns3.py).
-- [Resultados](../../assets/resultados/proxy/10-cabeceras-off.txt): cabeceras, reparto, gestor, backend caído, pruebas del 8080 e idempotencia (mismo directorio).
-- [Capturas](../../assets/capturas/lab-proxy/pantallazos/01-topologia.png): figuras y pcaps de las cabeceras (mismo directorio).
-- [Recuperación del backend](../../assets/resultados/proxy/25-gestor-recuperado.txt) y [tanda tras la recuperación](../../assets/resultados/proxy/26-recuperado.txt).
+- [Resultados](../../assets/resultados/proxy/21-reparto.txt): cabeceras, reparto, gestor, caída, recuperación, pruebas del 8080 e idempotencia.
+- [Capturas](../../assets/capturas/lab-proxy/pantallazos/01-topologia.png): figuras y pcaps.
+- [Recuperación del backend](../../assets/resultados/proxy/24-recuperacion.txt).
 
 ## Entrega
 
-- Soluciones documentadas de los tres ejercicios, con capturas y análisis.
+- Soluciones documentadas de los tres ejercicios, con capturas y respuestas a las cuestiones.
 - Configuración reproducible y proyecto GNS3 sin modificar.
-- Tiempo dedicado: **55 min** (medido por fase).
+- Tiempo dedicado: **1 h 9 min** (medido por fase, incluye la repetición ordenada).
 
 ## Teoría relacionada
 

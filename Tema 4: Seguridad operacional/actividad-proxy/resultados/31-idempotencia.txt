@@ -1,7 +1,2 @@
-== setup-proxy.sh ej3 aplicado dos veces ==
 1
 LISTEN     0      511                      :::8080                    :::*     
-== reaplicar todo ==
-servicio: 1
-frontend: 2
-balanceo: 2

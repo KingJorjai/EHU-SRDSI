@@ -1,8 +1,0 @@
-demo
-Linux demo 5.10.0-9-amd64 #1 SMP Debian 5.10.70-1 (2021-09-30) x86_64 GNU/Linux
-Docker version 20.10.11, build dea9396
-2.2.27
-lo               UNKNOWN        127.0.0.1/8 ::1/128 
-enp0s3           UP             10.0.2.15/24 fd17:625c:f037:2:a00:27ff:fe4b:26e3/64 fe80::a00:27ff:fe4b:26e3/64 
-enp0s8           UP             192.168.56.110/24 fe80::a00:27ff:fe1e:baf2/64 
-docker0          DOWN           172.17.0.1/16 

@@ -92,7 +92,7 @@ Tema 4: Seguridad operacional/
     Lab_proxy.pdf                         # enunciado
     infra/proxy-web-apache.tar.gz         # proyecto GNS3 versionado
     configs/
-      proxyweb/frontend.conf
+      proxyweb/frontend-tls.conf
       proxyweb/balanceo.conf
       proxyweb/servicio.conf
       proxyweb/sitio-8080.conf
