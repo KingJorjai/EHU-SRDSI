@@ -1,0 +1,9 @@
+iptermlog:latest
+debian:jessie
+alpineplus:latest
+iptermpluswebssh:latest
+iptermplus:latest
+iptermbaseplus:latest
+alpine:3.8
+gns3/ipterm:latest
+NOTA: gns3/webterm:latest no existe en la VM; cliente1 usa iptermplus:latest (sustitucion solo en la copia extraida dentro de la VM). Xvfb no esta instalado: las capturas usan Xorg :99.
