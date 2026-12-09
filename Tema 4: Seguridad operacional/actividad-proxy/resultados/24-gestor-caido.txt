@@ -1,0 +1,4 @@
+ LoadBalancer Status for balancer://mycluster [p1fa4a21e_mycluster] 
+ http://backend-1.srdsi.lab/ 2 0 Init Err 28 0 0 5.7K 4.0K 
+ http://backend-2.srdsi.lab/ 1 0 Init Ok 17 0 0 3.6K 2.3K 
+ http://backend-3.srdsi.lab/ 1 0 Init Ok 17 0 0 3.6K 2.6K 

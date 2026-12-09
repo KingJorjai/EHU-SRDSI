@@ -37,7 +37,7 @@ sleep 1
 cp "$TERMSCRIPT" /tmp/term-proxy.sh
 chmod +x /tmp/term-proxy.sh
 lxterminal --geometry=120x32 -e "bash /tmp/term-proxy.sh" >/tmp/lxterminal-proxy.log 2>&1 &
-sleep 8
+sleep 20
 scrot "$OUT"
 rc=$?
 sleep 1

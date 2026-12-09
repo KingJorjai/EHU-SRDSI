@@ -1,10 +1,13 @@
 #!/bin/sh
 # Captura: reparto de carga entre los tres backends.
+printf '\033]0;cliente1: reparto de carga\007'
 clear
-echo '### cliente1: reparto de 10 peticiones a balanceo.srdsi.lab'
+echo '### cliente1: 12 peticiones a balanceo.srdsi.lab'
+/tmp/proxy-lab/scripts/ej2-reparto.sh 12 > /tmp/reparto.txt
 echo
-/tmp/proxy-lab/scripts/ej2-reparto.sh 10
+echo '### primeras respuestas'
+head -6 /tmp/reparto.txt
 echo
 echo '### recuento'
-/tmp/proxy-lab/scripts/ej2-reparto.sh 10 | awk -F'\t' '{print $2}' | sort | uniq -c
-sleep 30
+awk -F'\t' '{print $2}' /tmp/reparto.txt | sort | uniq -c
+sleep 60
