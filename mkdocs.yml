@@ -159,6 +159,7 @@ nav:
           - Servidores proxy: tema4/teoria/proxy.md
       - Actividades:
           - Firewall con iptables: tema4/actividades/firewall.md
+          - Apache como proxy: tema4/actividades/proxy-apache.md
   - Chuletas:
       - Comandos: chuletas/comandos.md
       - Antes del examen: chuletas/antes-del-examen.md

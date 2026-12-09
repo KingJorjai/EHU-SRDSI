@@ -90,3 +90,6 @@ El proxy inverso es el intermediario para los **usuarios externos** que acceden 
 - puede disponer de hardware de **aceleración SSL**, que libera al servidor interno de las tareas de cifrado y descifrado.
 
 En una arquitectura con DMZ, el proxy inverso es el servicio publicado en la zona desmilitarizada: los clientes solo ven el *frontend*, y las réplicas del servidor web quedan en la red interna.
+
+!!! tip "Actividad relacionada"
+    La actividad de [Apache como proxy](../actividades/proxy-apache.md) pone en práctica estas ideas con GNS3: proxy inverso, cabeceras `X-Forwarded-*`, TLS, balanceo de carga y enmascarado de una URL.

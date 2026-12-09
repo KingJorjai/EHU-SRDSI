@@ -35,6 +35,7 @@ Los ficheros se copian a `docs/assets/pdf/` al construir el sitio. Puedes abrirl
 - [Actividad DNS con BIND](../assets/pdf/lab-dns-actividad.pdf)
 - [Actividad de correo (SMTP y POP3)](../assets/pdf/actividad-correo.pdf)
 - [Actividad firewall con iptables](../assets/pdf/lab-firewall-actividad.pdf)
+- [Actividad Apache como proxy](../assets/pdf/lab-proxy-actividad.pdf)
 - [Actividad de criptografía](../assets/pdf/actividad-criptografia.pdf)
 - [Informe Ascon](../assets/pdf/actividad-ascon.pdf)
 - [Estudio de una CA: GlobalSign](../assets/pdf/actividad-estudio-ca.pdf)
@@ -58,6 +59,7 @@ Los ficheros se copian a `docs/assets/pdf/` al construir el sitio. Puedes abrirl
 - [Informe Actividad DNS con BIND](../assets/pdf/informe-dns.pdf)
 - [Entrega Actividad DNS (ZIP)](../assets/pdf/entrega-dns.zip)
 - [Informe Actividad firewall](../assets/pdf/informe-firewall.pdf)
+- [Informe Actividad Apache proxy](../assets/pdf/informe-proxy.pdf)
 
 ## Referencia
 
