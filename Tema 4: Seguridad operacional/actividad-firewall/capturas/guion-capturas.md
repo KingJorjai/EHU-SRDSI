@@ -113,7 +113,7 @@ wireshark /tmp/dnat-full.pcap
 Capturas:
 
 - `07-wireshark-dnat.png`: lista de paquetes `172.16.0.20 -> 10.10.10.30` con el `200 OK` seleccionado.
-- `08-wireshark-http.png`: flujo HTTP con `Host: 203.0.113.10`, `200 OK` y el HTML con el nombre del grupo. La vista ASCII de Wireshark muestra las vocales acentuadas como puntos; la captura del terminal (`04-pruebas-web.png`) las muestra correctamente.
+- `08-wireshark-http.png`: flujo HTTP con `Host: 203.0.113.10`, `200 OK` y el HTML con el nombre del grupo.
 
 ## Nota
 

@@ -106,7 +106,7 @@ Capturas tomadas de la pantalla de la VM (`SRDSI-Debian11-GNS3`) durante la ejec
 
 ![Flujo HTTP completo en Wireshark](../../assets/capturas/lab-firewall/pantallazos/08-wireshark-http.png)
 
-**Figura 7.** *Seguir flujo TCP*: petición a `Host: 203.0.113.10`, respuesta `200 OK` de Apache y HTML con el nombre del grupo. La vista ASCII de Wireshark muestra las vocales acentuadas como puntos; el nombre completo se ve en la Figura 4.
+**Figura 7.** *Seguir flujo TCP*: petición a `Host: 203.0.113.10`, respuesta `200 OK` de Apache y HTML con el nombre del grupo.
 
 ![Registro de descartes](../../assets/capturas/lab-firewall/pantallazos/06-registro-descartes.png)
 

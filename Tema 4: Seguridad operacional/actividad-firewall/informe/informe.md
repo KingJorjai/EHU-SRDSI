@@ -330,9 +330,6 @@ Cualquier paquete que llegue por Internet con destino a una dirección privada d
 
 El acceso público sigue funcionando porque el DNAT de la regla 7 se aplica antes y es una regla terminante: el paquete deja de tener como destino `203.0.113.10`. El acceso directo a la IP privada sí coincide con la regla 8 y se desvía. La LAN no se ve afectada porque la regla solo se aplica a la interfaz `eth0` (Internet).
 
-En la vista ASCII de Wireshark (Figura 3) las vocales acentuadas aparecen como puntos; el nombre completo se ve en `../capturas/pantallazos/04-pruebas-web.png`.
-
-
 # 12. Ejercicio 9: registro de accesos no permitidos
 
 Se sustituyeron los `LOG` simples por reglas con comentario y límite de tasa:

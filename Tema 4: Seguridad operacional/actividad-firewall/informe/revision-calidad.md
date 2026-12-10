@@ -12,7 +12,6 @@
 | R-02 | major | `resultados/iptables-save.txt` y `resultados/11-final.txt` mostraban el orden antiguo de reglas. | Se regeneraron con el script revisado. | `iptables-save` muestra el `LOG` antes de los `DROP`; matriz final idéntica. |
 | R-03 | minor | La tabla del ejercicio 1 omitía `LAN -> EXT:22`. | Se añadió la fila y se corrigió el plural «puertos 22». | La tabla tiene 13 filas, igual que la matriz. |
 | R-04 | minor | El texto citaba `/var/log/messages` y la figura mostraba `dmesg`, sin explicar la relación. | Se añadió la nota y se guardó `resultados/14-var-log-messages.txt`. | Captura 06 y fichero de messages coherentes. |
-| R-05 | minor | La vista ASCII de Wireshark muestra las vocales acentuadas como puntos. | Se añadió una nota en el informe y en la página, y se remite a la captura del terminal, que muestra los acentos. | Captura 04 con `Jorge Arévalo y Jon González`; captura 08 con nota. |
 | R-06 | minor | El comando `sed` del PDF extraía `^` como un acento circunflejo. | Se eliminó el ancla `^` del comando; la sustitución sigue siendo correcta. | Texto del PDF y comando ejecutable. |
 | R-07 | minor | La metodología describía la API headless, pero las capturas se tomaron en la GUI. | Se añadió la frase que explica la ejecución en la GUI para las capturas. | Sección 2.2 del informe. |
 | R-08 | minor | El anexo de evidencias usaba rutas relativas ambiguas (`capturas/...`). | Se cambiaron a `../capturas/...` y `../resultados/...`. | Rutas válidas desde `informe/`. |
