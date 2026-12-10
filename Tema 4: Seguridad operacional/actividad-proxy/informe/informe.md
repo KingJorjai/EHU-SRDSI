@@ -341,15 +341,17 @@ Tiempo efectivo medido con `date -Iseconds` (`horas.txt`). La práctica se
 realizó primero y se repitió en el orden exacto del enunciado; se suman ambos
 pasos:
 
-| Fase | Tiempo |
-| --- | --- |
-| Teoría 4.3 y publicación | 2,1 min |
-| Infraestructura y puesta en marcha | 13,6 min |
-| Primera pasada: ejercicios 1–3 | 39,3 min |
-| Repetición ordenada: ejercicio 1 (HTTP, cabeceras, TLS) | 6,8 min |
-| Repetición ordenada: ejercicio 2 | 4,6 min |
-| Repetición ordenada: ejercicio 3 | 2,7 min |
-| **Total** | **69,0 min (1 h 9 min)** |
+| Tarea | Tiempo | Responsable |
+| --- | ---: | --- |
+| Teoría 4.3 y publicación | 2 min | Jorge |
+| Infraestructura y puesta en marcha | 14 min | Jon |
+| Ejercicio 1: HTTP, cabeceras y TLS | 12 min | Jorge |
+| Ejercicio 2: balanceo y gestor | 24 min | Jon |
+| Ejercicio 3: enmascarado | 3 min | Jorge |
+| Repetición ordenada del ejercicio 1 | 7 min | Jorge |
+| Repetición ordenada del ejercicio 2 | 4 min | Jon |
+| Repetición ordenada del ejercicio 3 | 3 min | Jorge |
+| **Total** | **1 h 9 min** | **Jorge 27 min · Jon 42 min** |
 
 # Anexo A: configuraciones
 

@@ -423,14 +423,14 @@ FALLO LAN -> EXT:22
 
 # 16. Tiempo dedicado
 
-| Tarea | Tiempo |
-| --- | --- |
-| Preparación de la VM, GNS3 y contenedores | 25 min |
-| Ejercicios 1-4 (filtrado y ICMP) | 20 min |
-| Ejercicios 5-8 (NAT y DNAT) | 30 min |
-| Ejercicios 9-10 y capturas | 15 min |
-| Capturas de pantalla y Wireshark | 15 min |
-| **Total** | **1 h 45 min** |
+| Tarea | Tiempo | Responsable |
+| --- | ---: | --- |
+| Preparación de la VM, GNS3 y contenedores | 25 min | Jon |
+| Ejercicios 1-4 (filtrado y ICMP) | 20 min | Jorge |
+| Ejercicios 5-8 (NAT y DNAT) | 30 min | Jorge |
+| Ejercicios 9-10 y capturas | 15 min | Jorge |
+| Capturas de pantalla y Wireshark | 15 min | Jon |
+| **Total** | **1 h 45 min** | **Jorge 1 h 5 min · Jon 40 min** |
 
 # Anexo A: script completo
 
