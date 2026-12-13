@@ -35,7 +35,7 @@ lang: es
 
 ![Formato del paquete SPA](img/spa.png)
 
-## Laboratorio
+## Entorno de pruebas
 
 | VM | IP | Rol |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ lang: es
 
 ## Arquitectura
 
-![Arquitectura del laboratorio](img/arquitectura.png)
+![Arquitectura del proyecto](img/arquitectura.png)
 
 ## knockd: configuración
 

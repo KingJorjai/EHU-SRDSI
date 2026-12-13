@@ -26,7 +26,7 @@ port-knocking/
 └── lab/
     ├── setup-server.sh     # configuración de VM1 (firewall, knockd, fwknopd)
     ├── knockd.conf         # secuencia 7000,8000,9000
-    ├── access.conf         # claves SPA (laboratorio)
+    ├── access.conf         # claves SPA
     ├── run-tests.sh        # pruebas completas desde el host
     ├── evidencias.sh       # reglas, fw-list y journal
     ├── persistencia.sh     # unidades systemd para sobrevivir al reinicio
@@ -71,7 +71,7 @@ bash lab/evidencias.sh     # reglas, fw-list y journal
 
 Genera `lab/resultados/pruebas.txt` (sin knock, secuencia, timeout, SPA, HMAC incorrecta y replay) y `lab/resultados/evidencias.txt`.
 
-Para que el laboratorio sobreviva a un reinicio, en la VM1:
+Para que el proyecto sobreviva a un reinicio, en la VM1:
 
 ```bash
 sudo bash lab/persistencia.sh
@@ -89,7 +89,6 @@ sudo bash lab/persistencia.sh
 
 ## Notas
 
-- Las claves de `access.conf` son **de laboratorio**; no deben reutilizarse.
 - El paquete Debian de `fwknop-server` 2.6.11 no incluye soporte de `libpcap`; `fwknopd` funciona en modo servidor UDP.
 - Se protege HTTP en `8080` en lugar de SSH para no perder la sesión de administración; el procedimiento es idéntico para `tcp/22`.
 - Fecha de presentación: **16-17/12/2026**, de 9:30 a 11:00.

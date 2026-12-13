@@ -99,7 +99,7 @@ En SPA la IP que se autoriza viaja cifrada dentro del paquete (`-a`), así que e
 
 `fwknop` soporta SPA sobre IPv6; el cortafuegos debe aplicar las reglas en `ip6tables`/`nftables`. `knockd` está pensado para IPv4; para IPv6 habría que adaptar la captura y las reglas.
 
-La clave Rijndael y la HMAC se guardan en `access.conf` (modo 600, root). Buenas prácticas: una clave por usuario o *stanza*, rotación periódica, revocación, no reutilizar la clave del laboratorio y, si se necesita autenticación asimétrica, usar GnuPG en lugar de clave compartida.
+La clave Rijndael y la HMAC se guardan en `access.conf` (modo 600, root). Buenas prácticas: una clave por usuario o *stanza*, rotación periódica, revocación y, si se necesita autenticación asimétrica, usar GnuPG en lugar de clave compartida.
 
 ## 1.9. Cuándo no usar port knocking/SPA
 
@@ -123,7 +123,7 @@ La clave Rijndael y la HMAC se guardan en `access.conf` (modo 600, root). Buenas
 
 `knockd` es el demonio clásico de port knocking. Escucha una secuencia de puertos y ejecuta órdenes al completarse. Es sencillo, pero la secuencia viaja en claro y no tiene protección criptográfica.
 
-Configuración usada en el laboratorio:
+Configuración usada en el proyecto:
 
 ```ini
 [options]
@@ -154,9 +154,9 @@ HMAC_KEY_BASE64: mnous...hxA==
 FW_ACCESS_TIMEOUT: 10
 ```
 
-Las claves completas están en `lab/access.conf` (claves de laboratorio).
+Las claves completas están en `lab/access.conf`.
 
-El paquete Debian de Debian 13 no incluye soporte de `libpcap`; `fwknopd` arranca en **modo servidor UDP** y escucha en el puerto 62201. El comportamiento es equivalente para el laboratorio.
+El paquete Debian de Debian 13 no incluye soporte de `libpcap`; `fwknopd` arranca en **modo servidor UDP** y escucha en el puerto 62201. El comportamiento es equivalente para el proyecto.
 
 ## 2.3. Comparativa
 
@@ -183,7 +183,7 @@ El paquete Debian de Debian 13 no incluye soporte de `libpcap`; `fwknopd` arranc
 - Servicio protegido: **HTTP en el puerto 8080** (`python3 -m http.server`).
 - Se protege el 8080 en lugar del 22 para no perder la sesión SSH de administración; el procedimiento es idéntico para SSH.
 
-![Arquitectura del laboratorio](diagramas/arquitectura.png){ width=90% }
+![Arquitectura del proyecto](diagramas/arquitectura.png){ width=90% }
 
 ## 3.2. Instalación
 
@@ -368,7 +368,7 @@ Los ficheros completos están en `lab/resultados/evidencias.txt` y `lab/resultad
 
 ## 3.10. Persistencia tras reinicio
 
-El laboratorio sobrevive a un reinicio con dos unidades systemd:
+El proyecto sobrevive a un reinicio con dos unidades systemd:
 
 - `portknocking-firewall.service`: aplica las reglas base (cadena `PROTECTED` y salto desde `INPUT`).
 - `portknocking-http.service`: arranca el servicio HTTP de prueba en 8080.
@@ -403,7 +403,7 @@ Scripts: `persistencia.sh`, `firewall-base.sh` y las dos unidades systemd, en `l
 - Ninguna de las dos técnicas **autentica al usuario** del servicio: deben combinarse con SSH con claves, mTLS, VPN o MFA.
 - La protección debe aplicarse con una **política por defecto `DROP`** y reglas temporales; el `conntrack` mantiene las conexiones ya establecidas.
 - En producción conviene usar **fwknop + nftables**, rotación de claves, registro centralizado y monitorización de *replays* y fallos de HMAC.
-- El laboratorio demuestra que la diferencia entre ambos enfoques no es teórica: se ve en Wireshark y en el comportamiento del cortafuegos.
+- Las pruebas demuestran que la diferencia entre ambos enfoques no es teórica: se ve en Wireshark y en el comportamiento del cortafuegos.
 
 # 5. Bibliografía
 
