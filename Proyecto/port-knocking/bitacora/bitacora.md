@@ -57,22 +57,19 @@ bocata-jamon2
 enp0s8           UP             192.168.56.111/24 fe80::a00:27ff:fe5d:f016/64
 ```
 
-# 3. Copia de los ficheros del proyecto
+# 3. Ficheros que se crean
 
-Desde el equipo donde esté el repositorio, copia el directorio `lab/` a las
-dos VM. En VM1 hacen falta las configuraciones y los scripts; en VM2, las
-claves y el cliente.
+La configuración se reparte en estos ficheros. Los contenidos completos se
+crean en los apartados siguientes; no hace falta copiar ningún directorio del
+repositorio.
 
-```bash
-scp -r Proyecto/port-knocking/lab user1@192.168.56.110:~/port-knocking/
-scp -r Proyecto/port-knocking/lab user1@192.168.56.111:~/port-knocking/
-```
-
-En las dos VM, el resto de comandos se ejecutan desde `~/port-knocking`:
-
-```bash
-cd ~/port-knocking
-```
+| VM | Fichero | Contenido |
+| --- | --- | --- |
+| VM1 | `/etc/fwknop/access.conf` | claves y puerto autorizado |
+| VM1 | `/etc/knockd.conf` | secuencia y comandos |
+| VM1 | `/usr/local/sbin/portknocking-firewall.sh` | reglas base |
+| VM1 | `/etc/systemd/system/portknocking-*.service` | persistencia |
+| VM2 | ninguno | cliente `knock` y `fwknop` |
 
 # 4. Preparación de las VM
 
@@ -97,7 +94,7 @@ de la secuencia.
 
 ## 4.2. Claves SPA
 
-El proyecto usa estas claves, que están en `lab/access.conf`:
+El proyecto usa estas claves, que se guardan en `/etc/fwknop/access.conf`:
 
 ```text
 KEY_BASE64: azmRu/iYFPGFFU0zaJJWx+rPsV1qcH6sXblVwrHLgT8=
@@ -125,7 +122,16 @@ Copia `access.conf` y ajusta la escucha. `fwknopd` queda en modo servidor UDP
 en el puerto 62201.
 
 ```bash
-sudo install -m 600 lab/access.conf /etc/fwknop/access.conf
+sudo tee /etc/fwknop/access.conf >/dev/null <<'EOF'
+SOURCE: 192.168.56.111
+REQUIRE_SOURCE_ADDRESS: Y
+OPEN_PORTS: tcp/8080
+KEY_BASE64: azmRu/iYFPGFFU0zaJJWx+rPsV1qcH6sXblVwrHLgT8=
+HMAC_KEY_BASE64: mnousYvDpEjPYKGbwgVOTUsW/cogxGf+021r9+0cbh2dP6KgG0AKpJ8FqeAEM8ddaQdfx/WwCUyUztIiaRQhxA==
+FW_ACCESS_TIMEOUT: 10
+EOF
+sudo chmod 600 /etc/fwknop/access.conf
+
 sudo sed -i 's/^ENABLE_NFQ_CAPTURE.*/ENABLE_NFQ_CAPTURE          N;/' /etc/fwknop/fwknopd.conf
 sudo sed -i 's/^#*VERBOSE.*/VERBOSE                     2;/' /etc/fwknop/fwknopd.conf
 grep -q '^PCAP_INTF' /etc/fwknop/fwknopd.conf || \
@@ -135,14 +141,7 @@ grep -q '^PCAP_INTF' /etc/fwknop/fwknopd.conf || \
 ## 5.2. `knockd`
 
 ```bash
-sudo install -m 644 lab/knockd.conf /etc/knockd.conf
-sudo sed -i 's/^START_KNOCKD=.*/START_KNOCKD=1/' /etc/default/knockd
-sudo sed -i 's|^#*KNOCKD_OPTS=.*|KNOCKD_OPTS="-i enp0s8"|' /etc/default/knockd
-```
-
-Contenido de `/etc/knockd.conf`:
-
-```ini
+sudo tee /etc/knockd.conf >/dev/null <<'EOF'
 [options]
     UseSyslog
     interface = enp0s8
@@ -154,6 +153,10 @@ Contenido de `/etc/knockd.conf`:
     tcpflags = syn
     cmd_timeout = 10
     stop_command = /usr/sbin/iptables -D PROTECTED -s %IP% -p tcp --dport 8080 -j ACCEPT
+EOF
+
+sudo sed -i 's/^START_KNOCKD=.*/START_KNOCKD=1/' /etc/default/knockd
+sudo sed -i 's|^#*KNOCKD_OPTS=.*|KNOCKD_OPTS="-i enp0s8"|' /etc/default/knockd
 ```
 
 ## 5.3. Cortafuegos
@@ -232,8 +235,8 @@ print(urllib.request.urlopen("http://192.168.56.110:8080/", timeout=4).status)
 PY
 }
 
-KEY=$(sed -n 's/^KEY_BASE64: //p' lab/access.conf)
-HMAC=$(sed -n 's/^HMAC_KEY_BASE64: //p' lab/access.conf)
+KEY='azmRu/iYFPGFFU0zaJJWx+rPsV1qcH6sXblVwrHLgT8='
+HMAC='mnousYvDpEjPYKGbwgVOTUsW/cogxGf+021r9+0cbh2dP6KgG0AKpJ8FqeAEM8ddaQdfx/WwCUyUztIiaRQhxA=='
 BAD=$(printf 'A%.0s' {1..86})==
 ```
 
@@ -474,15 +477,56 @@ Host is up (0.00034s latency).
 
 # 8. Persistencia tras reinicio
 
-Las reglas base y el servicio HTTP se instalan como unidades systemd:
+Las reglas base y el servicio HTTP se instalan como unidades systemd. Crea el
+script y las dos unidades:
 
 ```bash
-sudo bash lab/persistencia.sh
-```
+sudo tee /usr/local/sbin/portknocking-firewall.sh >/dev/null <<'EOF'
+#!/bin/sh
+set -eu
+IPT=/usr/sbin/iptables
+$IPT -N PROTECTED 2>/dev/null || true
+$IPT -F PROTECTED
+$IPT -A PROTECTED -j DROP
+$IPT -C INPUT -p tcp --dport 8080 -j PROTECTED 2>/dev/null || \
+  $IPT -I INPUT 1 -p tcp --dport 8080 -j PROTECTED
+EOF
+sudo chmod 755 /usr/local/sbin/portknocking-firewall.sh
 
-El script copia `firewall-base.sh` a `/usr/local/sbin/`, instala
-`portknocking-firewall.service` y `portknocking-http.service`, habilita las
-unidades y reinicia `knockd` y `fwknop-server`.
+sudo tee /etc/systemd/system/portknocking-firewall.service >/dev/null <<'EOF'
+[Unit]
+Description=Reglas base del proyecto Port Knocking
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/portknocking-firewall.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+sudo tee /etc/systemd/system/portknocking-http.service >/dev/null <<'EOF'
+[Unit]
+Description=HTTP de prueba para el proyecto Port Knocking
+After=network.target
+
+[Service]
+Type=simple
+User=user1
+WorkingDirectory=/home/user1
+ExecStart=/usr/bin/python3 -m http.server 8080 --bind 0.0.0.0
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now portknocking-firewall portknocking-http
+sudo systemctl restart knockd fwknop-server
+```
 
 Tras reiniciar VM1:
 
@@ -542,7 +586,7 @@ HTTP 200
 9. VM2: ejecutar `nmap` en los cinco estados.
 10. VM1: instalar `persistencia.sh`, reiniciar y repetir las pruebas.
 
-# Anexo A: `lab/access.conf`
+# Anexo A: contenido de `/etc/fwknop/access.conf`
 
 ```text
 SOURCE: 192.168.56.111
@@ -589,12 +633,11 @@ Restart=on-failure
 WantedBy=multi-user.target
 ```
 
-# Anexo C: ficheros del proyecto
+# Anexo C: ficheros creados
 
-- `lab/setup-server.sh`: aplica la configuración de VM1 de una vez.
-- `lab/run-tests.sh`: lanza las pruebas desde el host y guarda `resultados/pruebas.txt`.
-- `lab/evidencias.sh`: guarda reglas, `fw-list` y journal en `resultados/evidencias.txt`.
-- `lab/persistencia.sh`: instala las unidades systemd.
-- `lab/firewall-base.sh`: crea la cadena `PROTECTED`.
-- `lab/knockd.conf` y `lab/access.conf`: configuraciones.
-- `lab/resultados/`: salidas completas de las pruebas.
+- `/etc/fwknop/access.conf`
+- `/etc/knockd.conf`
+- `/etc/default/knockd`
+- `/usr/local/sbin/portknocking-firewall.sh`
+- `/etc/systemd/system/portknocking-firewall.service`
+- `/etc/systemd/system/portknocking-http.service`

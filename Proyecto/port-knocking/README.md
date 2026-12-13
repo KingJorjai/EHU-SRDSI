@@ -6,6 +6,9 @@
 Proyecto sobre **Port Knocking** y **Single Packet Authorization** con `fwknop`, con una demostración real en dos VM Debian 13.
 
 **Presentación:** 10 minutos, sin demostración online.
+**Entrega:** `informe/informe.pdf` y `presentacion/presentacion.pdf`. La
+bitácora de reproducción está integrada como anexo A del informe; la copia de
+`bitacora/bitacora.pdf` queda como versión de trabajo.
 
 ## Estructura
 

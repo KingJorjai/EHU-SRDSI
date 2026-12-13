@@ -62,7 +62,7 @@ lang: es
     stop_command = iptables -D PROTECTED -s %IP% ...
 ```
 
-La configuración completa está en `lab/knockd.conf`.
+La secuencia, el tiempo y los comandos de apertura y cierre son los que siguen.
 
 ## knockd: captura
 
