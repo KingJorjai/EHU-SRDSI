@@ -68,7 +68,7 @@ El cliente envía paquetes a los puertos de la secuencia (por ejemplo, `7000, 80
 
 ## 1.6. Vulnerabilidades y ataques
 
-| Ataque | Port knocking | SPA |
+| Riesgo o ataque | Port knocking | SPA |
 | --- | --- | --- |
 | Descubrimiento de la secuencia | Sí: la secuencia viaja en claro | No hay secuencia |
 | Replay | Sí, si se reenvía la secuencia | No: digest + marca de tiempo |
@@ -76,7 +76,7 @@ El cliente envía paquetes a los puertos de la secuencia (por ejemplo, `7000, 80
 | DoS | Fácil inundar la secuencia | Posible, pero no revela el servicio |
 | Fuerza bruta | Contra la secuencia | Contra la clave HMAC |
 | NAT | La IP origen puede cambiar | Igual: se cifra la IP a permitir |
-| Falsa seguridad | Alta si no se combina con autenticación | Menor, pero no es autenticación del servicio |
+| Falsa sensación de seguridad | Alta si se usa sola: la secuencia no autentica al usuario | Menor: cifra y autentica el paquete, pero no autentica al usuario del servicio |
 
 Otras limitaciones: dependencia del cliente, gestión de claves, ventana de tiempo, accesibilidad desde redes con NAT, y que un compromiso de la clave compartida permite abrir el servicio.
 
