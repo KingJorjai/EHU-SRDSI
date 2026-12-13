@@ -124,9 +124,15 @@ nmap lo ve como `filtered` hasta que se autoriza.
 - La defensa debe ser **en profundidad**: SPA + autenticación fuerte + TLS.
 - En producción: `nftables`, rotación de claves, registro y monitorización.
 
-## Bibliografía
+## Bibliografía (1/2)
 
-- M. Rash, *Single Packet Authorization: A Comprehensive Guide to Strong Service Concealment with fwknop*, 2016.
+- M. Rash, *Single Packet Authorization: A Comprehensive Guide to Strong Service Concealment with fwknop*, cipherdyne.org, 2016. <https://www.cipherdyne.org/fwknop/docs/fwknop-tutorial.html>
 - Proyecto fwknop, <https://www.cipherdyne.org/fwknop/>.
-- `knockd(1)`, `fwknop(8)`, `fwknopd(8)`.
+- `knockd(1)` y documentación de ZeroFlux, <https://www.zeroflux.org/projects/knock>.
+- Páginas de manual `fwknop(8)` y `fwknopd(8)`, paquete Debian `fwknop-server` 2.6.11.
+
+## Bibliografía (2/2)
+
 - NIST SP 800-41 Rev. 1, *Guidelines on Firewalls and Firewall Policy*, 2009.
+- M. Rash, *Linux Firewalls: Attack Detection and Response*, No Starch Press, 2007.
+- Paquetes Debian `fwknop-server`, `fwknop-client` y `knockd` (Debian 13).
