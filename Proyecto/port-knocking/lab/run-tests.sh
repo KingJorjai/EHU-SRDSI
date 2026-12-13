@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ejecuta las pruebas del laboratorio desde el host y guarda la salida.
+# Ejecuta las pruebas del proyecto desde el host y guarda la salida.
 set -euo pipefail
 cd "$(dirname "$0")"
 

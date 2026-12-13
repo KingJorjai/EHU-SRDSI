@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Configura el servidor (VM1) del laboratorio Port Knocking + SPA.
+# Configura el servidor (VM1) del proyecto Port Knocking + SPA.
 # Servicio protegido: HTTP en 8080. Firewall: cadena PROTECTED con DROP.
 set -euo pipefail
 

@@ -23,6 +23,10 @@ port-knocking/
 │   ├── presentacion.pdf    # PDF de la presentación
 │   ├── img/
 │   └── Makefile
+├── bitacora/
+│   ├── bitacora.md         # comandos y salidas paso a paso
+│   ├── bitacora.pdf        # PDF de la bitácora
+│   └── Makefile
 └── lab/
     ├── setup-server.sh     # configuración de VM1 (firewall, knockd, fwknopd)
     ├── knockd.conf         # secuencia 7000,8000,9000
@@ -98,4 +102,5 @@ sudo bash lab/persistencia.sh
 ```bash
 cd informe && make informe
 cd ../presentacion && make presentacion
+cd ../bitacora && make bitacora
 ```

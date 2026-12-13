@@ -1,5 +1,5 @@
 [Unit]
-Description=HTTP de prueba para el laboratorio Port Knocking
+Description=HTTP de prueba para el proyecto Port Knocking
 After=network.target
 
 [Service]

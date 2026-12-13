@@ -1,5 +1,5 @@
 [Unit]
-Description=Reglas base del laboratorio Port Knocking
+Description=Reglas base del proyecto Port Knocking
 After=network.target
 
 [Service]

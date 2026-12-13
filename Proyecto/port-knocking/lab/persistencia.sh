@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Instala las reglas base y el servicio HTTP como unidades systemd para
-# que el laboratorio sobreviva a un reinicio. Ejecutar con sudo.
+# que el proyecto sobreviva a un reinicio. Ejecutar con sudo.
 set -euo pipefail
 
 LAB_DIR="$(cd "$(dirname "$0")" && pwd)"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reglas base del laboratorio Port Knocking (idempotente).
+# Reglas base del proyecto Port Knocking (idempotente).
 set -euo pipefail
 IPT=/usr/sbin/iptables
 
