@@ -1,6 +1,6 @@
 ---
 title: "Port Knocking y SPA (fwknop)"
-subtitle: "Proyecto SRDSI — protección por oscuridad"
+subtitle: "Proyecto SRDSI: protección por oscuridad"
 author: "Jorge Arévalo · Jon González"
 date: "Diciembre 2026"
 lang: es
@@ -108,7 +108,7 @@ Solo se ve un paquete UDP cifrado; no hay secuencia ni IP en claro.
 | Tras SPA | `open` |
 | Tras timeout | `filtered` |
 
-El servicio es invisible hasta que se autoriza.
+nmap lo ve como `filtered` hasta que se autoriza.
 
 ## Ataques y límites
 

@@ -1,6 +1,6 @@
 ---
 title: "Port Knocking y Single Packet Authorization (fwknop)"
-subtitle: "Proyecto SRDSI — protección de un sistema por oscuridad"
+subtitle: "Proyecto SRDSI: protección de un sistema por oscuridad"
 author:
   - Jorge Arévalo
   - Jon González
@@ -22,7 +22,7 @@ El **port knocking** es una técnica de ocultación de servicios: el cortafuegos
 
 La **Single Packet Authorization** (SPA) es la evolución: toda la información de autenticación y la petición de acceso viajan en el **payload de un único paquete**, cifrado y autenticado con HMAC. El servidor lo verifica y, si es correcto, abre el servicio durante un tiempo limitado.
 
-El proyecto se enmarca en la idea de **seguridad por oscuridad**: el servicio no es visible para un escaneo normal, pero la oscuridad **no sustituye** a la autenticación ni al cifrado. Bien implantada, es una capa de defensa en profundidad; mal entendida, da una falsa sensación de seguridad.
+El proyecto se enmarca en la idea de **seguridad por oscuridad**: el servicio no es visible para un escaneo normal, pero la oscuridad no sustituye a la autenticación ni al cifrado. Como capa de defensa en profundidad funciona; por sí sola da una falsa sensación de seguridad.
 
 ## 1.2. Características y objetivos
 
@@ -58,8 +58,6 @@ El cliente envía paquetes a los puertos de la secuencia (por ejemplo, `7000, 80
 
 ![Formato del paquete SPA](diagramas/spa.png){ width=90% }
 
-La diferencia clave es que en SPA no hay secuencia que descubrir ni paquetes que reutilizar: el paquete es único, cifrado y autenticado.
-
 ## 1.5. Ejemplos de uso
 
 - Proteger **SSH** en servidores expuestos a Internet.
@@ -93,15 +91,15 @@ Otras limitaciones: dependencia del cliente, gestión de claves, ventana de tiem
 | **ACL de firewall** | Simple y robusto | Poco flexible para IPs cambiantes |
 | **Zero Trust** | Política por identidad y contexto | Implantación costosa |
 
-El port knocking y SPA son **complementos** de estas medidas, no sustitutos.
+El port knocking y SPA complementan estas medidas; no las sustituyen.
 
 ## 1.8. NAT, IPv6 y gestión de claves
 
-**NAT.** En SPA la IP que se autoriza viaja cifrada dentro del paquete (`-a`), así que el servidor no depende de la IP de origen del datagrama. Si el cliente está detrás de NAT, `-a` debe ser la IP pública de salida; `-R` permite resolverla y `-s` acepta la IP de origen (menos seguro). En port knocking, el servidor solo ve la IP NAT y abre la regla para esa IP; varios clientes tras el mismo NAT comparten acceso. `fwknop` también permite `--nat-access` para publicar un servicio interno.
+En SPA la IP que se autoriza viaja cifrada dentro del paquete (`-a`), así que el servidor no depende de la IP de origen del datagrama. Si el cliente está detrás de NAT, `-a` debe ser la IP pública de salida; `-R` permite resolverla y `-s` acepta la IP de origen (menos seguro). En port knocking, el servidor solo ve la IP NAT y abre la regla para esa IP; varios clientes tras el mismo NAT comparten acceso. `fwknop` también permite `--nat-access` para publicar un servicio interno.
 
-**IPv6.** `fwknop` soporta SPA sobre IPv6; el cortafuegos debe aplicar las reglas en `ip6tables`/`nftables`. `knockd` está pensado para IPv4; para IPv6 habría que adaptar la captura y las reglas.
+`fwknop` soporta SPA sobre IPv6; el cortafuegos debe aplicar las reglas en `ip6tables`/`nftables`. `knockd` está pensado para IPv4; para IPv6 habría que adaptar la captura y las reglas.
 
-**Claves.** La clave Rijndael y la HMAC se guardan en `access.conf` (modo 600, root). Buenas prácticas: una clave por usuario o *stanza*, rotación periódica, revocación, no reutilizar la clave del laboratorio y, si se necesita autenticación asimétrica, usar GnuPG en lugar de clave compartida.
+La clave Rijndael y la HMAC se guardan en `access.conf` (modo 600, root). Buenas prácticas: una clave por usuario o *stanza*, rotación periódica, revocación, no reutilizar la clave del laboratorio y, si se necesita autenticación asimétrica, usar GnuPG en lugar de clave compartida.
 
 ## 1.9. Cuándo no usar port knocking/SPA
 
@@ -117,7 +115,7 @@ El port knocking y SPA son **complementos** de estas medidas, no sustitutos.
 - La secuencia de port knocking se parece a un **escaneo de puertos**; un IDS/IPS puede alertar o bloquearla.
 - SPA es un único datagrama UDP a 62201; no llama tanto la atención, pero un IDS puede marcarlo como tráfico desconocido.
 - Los intentos repetidos de secuencia o de HMAC fallidos son una señal útil para **fail2ban** y para el SIEM.
-- La solución no es ocultar el tráfico, sino **registrar y correlacionar**: `knockd` y `fwknopd` dejan trazas en `journald`.
+- La solución pasa por registrar y correlacionar el tráfico: `knockd` y `fwknopd` dejan trazas en `journald`.
 
 # 2. Herramientas seleccionadas
 
@@ -319,7 +317,7 @@ Salida real:
 8080/tcp filtered http-proxy
 ```
 
-El servicio es **invisible** para nmap hasta que se autoriza; el escaneo no distingue el puerto de un servicio inexistente.
+nmap ve el puerto como `filtered` hasta que se autoriza; no lo distingue de un servicio inexistente.
 
 ## 3.8. Capturas y análisis
 
@@ -419,9 +417,11 @@ Scripts: `persistencia.sh`, `firewall-base.sh` y las dos unidades systemd, en `l
 
 # 6. Tiempos dedicados
 
-| Fase | Horas |
-| --- | ---: |
-| Documentación (conceptos, comparativa, redacción) | 7 |
-| Implementación (VM, cortafuegos, knockd, fwknop, pruebas, persistencia) | 4 |
-| Presentación (guion y diapositivas) | 2 |
-| **Total** | **13** |
+| Tarea | Tiempo | Responsable |
+| --- | ---: | --- |
+| Documentación: conceptos y comparativa | 3 h | Jon |
+| Documentación: redacción e integración | 4 h | Jorge |
+| Implementación: VM, cortafuegos, knockd y fwknop | 3 h | Jon |
+| Pruebas, capturas y persistencia | 1 h | Jorge |
+| Presentación: guion y diapositivas | 2 h | Jorge y Jon (1 h cada uno) |
+| **Total** | **13 h** | **Jorge 6 h · Jon 7 h** |
