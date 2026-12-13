@@ -151,12 +151,10 @@ Configuración del servidor (`/etc/fwknop/access.conf`):
 SOURCE: 192.168.56.111
 REQUIRE_SOURCE_ADDRESS: Y
 OPEN_PORTS: tcp/8080
-KEY_BASE64: azmRu/...T8=
-HMAC_KEY_BASE64: mnous...hxA==
+KEY_BASE64: azmRu/iYFPGFFU0zaJJWx+rPsV1qcH6sXblVwrHLgT8=
+HMAC_KEY_BASE64: mnousYvDpEjPYKGbwgVOTUsW/cogxGf+021r9+0cbh2dP6KgG0AKpJ8FqeAEM8ddaQdfx/WwCUyUztIiaRQhxA==
 FW_ACCESS_TIMEOUT: 10
 ```
-
-Las claves completas se incluyen en el anexo A.
 
 `fwknopd` arranca en **modo servidor UDP** y escucha en el puerto 62201.
 
@@ -187,65 +185,20 @@ Las claves completas se incluyen en el anexo A.
 
 ![Arquitectura del proyecto](diagramas/arquitectura.png){ width=90% }
 
-## 3.2. Instalación
+## 3.2. Síntesis de la demostración
 
-```bash
-# VM1 (servidor)
-sudo apt-get install iptables knockd fwknop-server
+La instalación, la configuración y las comprobaciones completas, con los
+comandos copiables y las salidas reales, están en el **anexo A**. Aquí se
+resume qué se hizo y qué se obtuvo.
 
-# VM2 (cliente)
-sudo apt-get install knockd fwknop-client
-```
+| Bloque | Qué se configura | Resultado |
+| --- | --- | --- |
+| Cortafuegos | Cadena `PROTECTED` con `DROP` por defecto; salto desde `INPUT` para el 8080. `fwknopd` añade `FWKNOP_INPUT` antes. | El 8080 queda cerrado hasta que llega la autorización. |
+| `knockd` | Secuencia `7000,8000,9000`, `tcpflags = syn`, inserta una regla `ACCEPT` temporal para la IP de origen. | HTTP 200 tras la secuencia; de nuevo `FAIL` tras 10 s. |
+| `fwknop` | Claves Rijndael y HMAC; un datagrama UDP a 62201 con la petición cifrada y el HMAC. | HTTP 200; regla temporal en `FWKNOP_INPUT` que expira en 10 s. |
+| Persistencia | Unidades systemd `portknocking-firewall` y `portknocking-http`. | Tras reiniciar VM1, `knockd` y SPA devuelven 200. |
 
-## 3.3. Cortafuegos
-
-Se crea una cadena `PROTECTED` con política por defecto `DROP` para el servicio y se salta a ella desde `INPUT`:
-
-```bash
-sudo iptables -N PROTECTED
-sudo iptables -A PROTECTED -j DROP
-sudo iptables -I INPUT 1 -p tcp --dport 8080 -j PROTECTED
-```
-
-`fwknopd` añade su propia cadena `FWKNOP_INPUT` al principio de `INPUT`; sus reglas `ACCEPT` se evalúan antes del `DROP` de `PROTECTED`.
-
-## 3.4. knockd
-
-```bash
-sudo systemctl enable --now knockd
-sudo systemctl restart knockd
-```
-
-El demonio escucha en `enp0s8` y espera la secuencia `7000,8000,9000` con `tcpflags = syn`.
-
-## 3.5. fwknop
-
-Generación de claves en el cliente:
-
-```bash
-fwknop --key-gen
-# KEY_BASE64: ...
-# HMAC_KEY_BASE64: ...
-```
-
-El servidor usa `KEY_BASE64` y `HMAC_KEY_BASE64` en `access.conf`. El cliente envía la petición con:
-
-```bash
-fwknop -A tcp/8080 -a 192.168.56.111 -D 192.168.56.110 --use-hmac \
-  --key-base64-rijndael '...' --key-base64-hmac '...'
-```
-
-## 3.6. Puesta en marcha
-
-```bash
-sudo systemctl status knockd fwknop-server
-sudo fwknopd --fw-list
-sudo iptables -S INPUT
-sudo iptables -S PROTECTED
-sudo iptables -S FWKNOP_INPUT
-```
-
-## 3.7. Casos de uso y resultados
+## 3.3. Casos de uso y resultados
 
 | Prueba | Resultado |
 | --- | --- |
@@ -257,44 +210,9 @@ sudo iptables -S FWKNOP_INPUT
 | SPA con HMAC incorrecta | HTTP **falla**; `Non-corresponding HMAC` |
 | Replay del mismo paquete | `Replay detected`; no se abre una segunda regla |
 
-Salida real de las pruebas:
+La secuencia completa de comandos y salidas está en los apartados A.4 a A.7.
 
-```text
-### 1. Sin knock: HTTP debe fallar
-FAIL
-
-### 2. Secuencia knockd 7000,8000,9000
-HTTP: 200
--A PROTECTED -s 192.168.56.111/32 -p tcp -m tcp --dport 8080 -j ACCEPT
--A PROTECTED -j DROP
-
-### 3. Timeout de knockd (10 s)
-HTTP: FAIL
--A PROTECTED -j DROP
-
-### 4. SPA fwknop correcta
-HTTP: 200
--A FWKNOP_INPUT -s 192.168.56.111/32 -p tcp -m tcp --dport 8080 \
-  -m comment --comment _exp_1795685785 -j ACCEPT
-
-### 5. Timeout de fwknop (10 s)
-HTTP: FAIL
-
-### 6. SPA con HMAC incorrecta
-HTTP: FAIL
-Non-corresponding HMAC for this stanza
-
-### 7. Replay
-Replay detected from source IP: 192.168.56.111 ...
-```
-
-### nmap antes y después
-
-Comando desde VM2:
-
-```bash
-nmap -sS -Pn -T4 --max-retries 1 -p 8080 192.168.56.110
-```
+## 3.4. `nmap` antes y después
 
 | Estado | `8080/tcp` |
 | --- | --- |
@@ -304,24 +222,10 @@ nmap -sS -Pn -T4 --max-retries 1 -p 8080 192.168.56.110
 | Tras SPA | `open` |
 | Tras el timeout | `filtered` |
 
-Salida real:
+`nmap` ve el puerto como `filtered` hasta que se autoriza; no lo distingue de
+un servicio inexistente. Las cinco salidas están en el apartado A.7.8.
 
-```text
-### 1. Antes de knock/SPA
-8080/tcp filtered http-proxy
-### 2. Secuencia knockd
-8080/tcp open  http-proxy
-### 3. Tras timeout
-8080/tcp filtered http-proxy
-### 4. SPA fwknop
-8080/tcp open  http-proxy
-### 5. Tras timeout
-8080/tcp filtered http-proxy
-```
-
-nmap ve el puerto como `filtered` hasta que se autoriza; no lo distingue de un servicio inexistente.
-
-## 3.8. Capturas y análisis
+## 3.5. Capturas y análisis
 
 ### knockd
 
@@ -340,7 +244,7 @@ En la captura aparece **un solo datagrama UDP** de 225 bytes al puerto `62201`, 
 - **knockd**: tres paquetes en claro, fáciles de identificar y replicar.
 - **fwknop**: un paquete cifrado, con HMAC y protección de replay; mucho menos visible y más robusto.
 
-## 3.9. Evidencias de administración
+## 3.6. Evidencias de administración
 
 Reglas base del cortafuegos:
 
@@ -355,20 +259,19 @@ Reglas base del cortafuegos:
 Tras una SPA válida, `fwknopd` añade una regla temporal a `FWKNOP_INPUT`:
 
 ```text
--A FWKNOP_INPUT -s 192.168.56.111/32 -p tcp -m tcp --dport 8080 \
-  -m comment --comment _exp_... -j ACCEPT
+-A FWKNOP_INPUT -s 192.168.56.111/32 -p tcp -m tcp --dport 8080   -m comment --comment _exp_1795685785 -j ACCEPT
 ```
 
 `fwknopd --fw-list` muestra la regla y su expiración. El journal registra los fallos de HMAC y los *replays*:
 
 ```text
 fwknopd: (stanza #1) Non-corresponding HMAC for this stanza
-fwknopd: Replay detected from source IP: 192.168.56.111 ...
+fwknopd: Replay detected from source IP: 192.168.56.111, Destination proto/port: 17/62201, Original source IP: 192.168.56.111, Original dst proto/port: 17/62201, Entry created: 11/29/26 06:21:45
 ```
 
-Las salidas completas se incluyen en el anexo A.
+Las salidas completas están en el apartado A.5.6.
 
-## 3.10. Persistencia tras reinicio
+## 3.7. Persistencia tras reinicio
 
 El proyecto sobrevive a un reinicio con dos unidades systemd:
 
@@ -394,9 +297,8 @@ Tras reiniciar la VM1:
 -A PROTECTED -j DROP
 ```
 
-Las pruebas siguen funcionando: knockd y SPA devuelven HTTP 200. Resultados en el anexo A.
-
-Los comandos y las unidades systemd se incluyen en el anexo A.
+Las pruebas siguen funcionando: knockd y SPA devuelven HTTP 200. Los comandos
+y las unidades systemd están en el apartado A.8.
 
 # 4. Conclusiones
 
@@ -519,19 +421,6 @@ KEY_BASE64: azmRu/iYFPGFFU0zaJJWx+rPsV1qcH6sXblVwrHLgT8=
 HMAC_KEY_BASE64: mnousYvDpEjPYKGbwgVOTUsW/cogxGf+021r9+0cbh2dP6KgG0AKpJ8FqeAEM8ddaQdfx/WwCUyUztIiaRQhxA==
 ```
 
-Si se generan claves nuevas, se hace en VM2 y se copian a `access.conf`:
-
-```bash
-fwknop --key-gen
-```
-
-Salida esperada (los valores cambian en cada ejecución):
-
-```text
-KEY_BASE64: <clave>
-HMAC_KEY_BASE64: <clave>
-```
-
 ## A.5. Configuración de VM1
 
 ### A.5.1. `fwknopd`
@@ -555,6 +444,8 @@ sudo sed -i 's/^#*VERBOSE.*/VERBOSE                     2;/' /etc/fwknop/fwknopd
 grep -q '^PCAP_INTF' /etc/fwknop/fwknopd.conf || \
   echo 'PCAP_INTF                   enp0s8;' | sudo tee -a /etc/fwknop/fwknopd.conf
 ```
+
+\clearpage
 
 ### A.5.2. `knockd`
 
@@ -652,10 +543,6 @@ import urllib.request
 print(urllib.request.urlopen("http://192.168.56.110:8080/", timeout=4).status)
 PY
 }
-
-KEY='azmRu/iYFPGFFU0zaJJWx+rPsV1qcH6sXblVwrHLgT8='
-HMAC='mnousYvDpEjPYKGbwgVOTUsW/cogxGf+021r9+0cbh2dP6KgG0AKpJ8FqeAEM8ddaQdfx/WwCUyUztIiaRQhxA=='
-BAD=$(printf 'A%.0s' {1..86})==
 ```
 
 ### A.7.1. Sin knock ni SPA
@@ -726,13 +613,16 @@ Reglas en VM1:
 -A PROTECTED -j DROP
 ```
 
+\clearpage
+
 ### A.7.4. SPA correcta con `fwknop`
 
 En VM2:
 
 ```bash
 fwknop -A tcp/8080 -a 192.168.56.111 -D 192.168.56.110 --use-hmac \
-  --key-base64-rijndael "$KEY" --key-base64-hmac "$HMAC"
+  --key-base64-rijndael 'azmRu/iYFPGFFU0zaJJWx+rPsV1qcH6sXblVwrHLgT8=' \
+  --key-base64-hmac 'mnousYvDpEjPYKGbwgVOTUsW/cogxGf+021r9+0cbh2dP6KgG0AKpJ8FqeAEM8ddaQdfx/WwCUyUztIiaRQhxA==' 
 ```
 
 En VM1, comprobar la regla y la lista de `fwknopd`:
@@ -792,7 +682,8 @@ En VM2, se envía la misma petición con una HMAC distinta:
 
 ```bash
 fwknop -A tcp/8080 -a 192.168.56.111 -D 192.168.56.110 --use-hmac \
-  --key-base64-rijndael "$KEY" --key-base64-hmac "$BAD"
+  --key-base64-rijndael 'azmRu/iYFPGFFU0zaJJWx+rPsV1qcH6sXblVwrHLgT8=' \
+  --key-base64-hmac 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==' 
 ```
 
 Petición HTTP:
@@ -826,7 +717,8 @@ En VM2 se genera un paquete y se envía dos veces:
 
 ```bash
 fwknop -A tcp/8080 -a 192.168.56.111 -D 192.168.56.110 --use-hmac \
-  --key-base64-rijndael "$KEY" --key-base64-hmac "$HMAC" -B /tmp/spa.pkt
+  --key-base64-rijndael 'azmRu/iYFPGFFU0zaJJWx+rPsV1qcH6sXblVwrHLgT8=' \
+  --key-base64-hmac 'mnousYvDpEjPYKGbwgVOTUsW/cogxGf+021r9+0cbh2dP6KgG0AKpJ8FqeAEM8ddaQdfx/WwCUyUztIiaRQhxA=='  -B /tmp/spa.pkt
 
 python3 - <<'PY'
 import socket
