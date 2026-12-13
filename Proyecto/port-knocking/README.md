@@ -89,7 +89,7 @@ sudo bash lab/persistencia.sh
 
 ## Notas
 
-- El paquete Debian de `fwknop-server` 2.6.11 no incluye soporte de `libpcap`; `fwknopd` funciona en modo servidor UDP.
+- `fwknopd` funciona en modo servidor UDP (puerto 62201).
 - Se protege HTTP en `8080` en lugar de SSH para no perder la sesión de administración; el procedimiento es idéntico para `tcp/22`.
 - Fecha de presentación: **16-17/12/2026**, de 9:30 a 11:00.
 

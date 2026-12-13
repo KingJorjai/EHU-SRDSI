@@ -156,7 +156,7 @@ FW_ACCESS_TIMEOUT: 10
 
 Las claves completas están en `lab/access.conf`.
 
-El paquete Debian de Debian 13 no incluye soporte de `libpcap`; `fwknopd` arranca en **modo servidor UDP** y escucha en el puerto 62201. El comportamiento es equivalente para el proyecto.
+`fwknopd` arranca en **modo servidor UDP** y escucha en el puerto 62201.
 
 ## 2.3. Comparativa
 
