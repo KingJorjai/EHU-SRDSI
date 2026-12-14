@@ -22,8 +22,9 @@ port-knocking/
 │   ├── iflatex/            # plantilla UPV/EHU
 │   └── Makefile
 ├── presentacion/
-│   ├── presentacion.md     # guion de diapositivas
+│   ├── presentacion.md     # fuente de las diapositivas
 │   ├── presentacion.pdf    # PDF de la presentación
+│   ├── guion.md            # guion del orador y reparto por diapositiva
 │   ├── img/
 │   └── Makefile
 ├── bitacora/
